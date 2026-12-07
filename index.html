@@ -940,7 +940,7 @@
     const police = (g, t) => g + ' ' + t + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
     const largeur = wT - 8;
     let echelle = 1, blocs;
-    for (let essai = 0; essai < 8; essai++) {
+    for (let essai = 0; essai < 16; essai++) {
       const fa = Math.max(9, k * .16) * echelle, fb = Math.max(8, k * .125) * echelle, fc = Math.max(7.5, k * .1) * echelle;
       blocs = [[800, fa, '#0C447C', 'BD du jour'], [650, fb, '#0C447C', episodeDuJour.titre], [500, fc, '#3F5F80', 'Une nouvelle BD chaque jour à 9 h']]
         .map(([g, t, coul, texte]) => { d.font = police(g, t); return {g, t, coul, lignes:couper(d, texte, largeur)}; });
@@ -952,11 +952,14 @@
     const hauteur = blocs.reduce((h, b) => h + b.lignes.length * b.t * 1.18, 0) + 10;
     let y = (H - hauteur) / 2;
     d.textAlign = 'center'; d.textBaseline = 'alphabetic';
+    // Garde-fou : le texte ne déborde jamais sur les cases, même avec un titre trop long
+    d.save(); d.beginPath(); d.rect(W - 5 - wT, 2, wT, H - 4); d.clip();
     blocs.forEach((b, n) => {
       d.font = police(b.g, b.t); d.fillStyle = b.coul;
       b.lignes.forEach(l => { y += b.t * 1.18; d.fillText(l, W - 5 - wT / 2, y - b.t * .22); });
       if (n < 2) y += 5;
     });
+    d.restore();
     dessinerToile(performance.now());
   }
   function dessinerToile(t){

@@ -49,8 +49,11 @@ def verifier(date, m):
     erreurs = []
     titre = getattr(m, 'TITRE', '')
     textes = getattr(m, 'TEXTES', [])
-    if not isinstance(titre, str) or not titre.strip() or len(titre) > 40:
-        erreurs.append('TITRE doit être un texte de 1 à 40 caractères')
+    # Le titre s'affiche sur la banderole de l'avion, à côté des cases : il doit rester court
+    if not isinstance(titre, str) or not titre.strip() or len(titre.strip()) > 32:
+        erreurs.append('TITRE doit être un texte de 1 à 32 caractères (il s\'affiche sur la banderole)')
+    elif max(len(m) for m in titre.split()) > 16:
+        erreurs.append('TITRE : aucun mot de plus de 16 lettres (il s\'affiche sur la banderole)')
     if len(textes) != 4 or not all(isinstance(t, str) and len(t) > 20 for t in textes):
         erreurs.append('TEXTES doit contenir 4 descriptions (une par case)')
     if any('"' in t for t in textes if isinstance(t, str)):

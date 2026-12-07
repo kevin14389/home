@@ -58,7 +58,7 @@ Le gag naît de ce qui rend ce jour particulier. Cette date doit se voir dans la
 ## Fabriquer la BD d'un jour
 
 1. **Créer le fichier de l'épisode.** Copier un épisode existant vers `_atelier/episodes/AAAA-MM-JJ.py` et le remplir :
-   - `TITRE` : au plus 40 caractères.
+   - `TITRE` : court, 2 à 5 mots, au plus 32 caractères et aucun mot de plus de 16 lettres. Il s'affiche sur la banderole de l'avion, à côté des cases ; `fabriquer.py` refuse un titre trop long.
    - `TEXTES` : 4 descriptions, une par case, pour les lecteurs d'écran. Chacune dit ce qu'on voit et reprend les répliques exactes, citées avec « ». Jamais de guillemets droits `"`.
    - `cases()` : renvoie 4 chaînes SVG, des cases de 400 × 400.
 2. **Dessiner avec la boîte à outils.** Lire les signatures dans `persos.py` et `decors.py` avant d'écrire.
