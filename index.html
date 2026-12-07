@@ -128,7 +128,7 @@
   .avion:focus-visible{outline:3px solid var(--pc,#0C447C);outline-offset:6px;border-radius:10px}
   .avion-vol{display:flex;align-items:center;animation:flotte 3.4s ease-in-out infinite alternate}
   .toile{display:block;flex:none}
-  .filins{width:calc(var(--case) * .3);align-self:stretch;flex:none;overflow:visible}
+  .filins{width:calc(var(--case) * .95);align-self:stretch;flex:none;overflow:visible}
   .avion-dessin{width:max(100px,calc(var(--case) * 1.35));height:auto;flex:none;overflow:visible}
   .helice{transform-box:fill-box;transform-origin:center;animation:helice .14s linear infinite}
   .avion .feu{display:none}
@@ -215,7 +215,7 @@
     <button class="avion" id="avion" type="button" aria-haspopup="dialog" aria-label="Lire la BD du jour">
       <span class="avion-vol">
         <canvas class="toile" id="toile" aria-hidden="true"></canvas>
-        <svg class="filins" viewBox="0 0 30 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3 L22 50 L30 50 M0 97 L22 50" fill="none" stroke="#5F5E5A" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+        <svg class="filins" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3 L20 50 L100 50 M0 97 L20 50" fill="none" stroke="#5F5E5A" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
         <svg class="avion-dessin" viewBox="0 0 122 64" aria-hidden="true">
           <path d="M-8 32 L16 33" stroke="#5F5E5A" stroke-width="1.5"/>
           <path d="M17 29 L8 8 C7.5 6 9.5 5 11 6 L31 26 Z" fill="#B23F1E"/>
@@ -851,7 +851,7 @@
     const W = scene.clientWidth;
     const dispo = innerHeight - (intro.offsetTop + intro.offsetHeight) - reserve - 52;
     // Sans animation sur téléphone, l'avion reste immobile : la banderole doit tenir dans l'écran
-    const ideal = W >= 600 ? Math.min(130, W / 11) : mouvementReduit.matches ? (W - 48) / 5.8 : 96;
+    const ideal = W >= 600 ? Math.min(118, W / 12) : mouvementReduit.matches ? (W - 44) / 6.4 : 86;
     const c = Math.round(Math.max(52, Math.min(ideal, dispo)));
     pub.style.setProperty('--case', c + 'px');
     dimensionnerToile(c);
