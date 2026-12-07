@@ -851,7 +851,7 @@
     const W = scene.clientWidth;
     const dispo = innerHeight - (intro.offsetTop + intro.offsetHeight) - reserve - 52;
     // Sans animation sur téléphone, l'avion reste immobile : la banderole doit tenir dans l'écran
-    const ideal = W >= 600 ? Math.min(118, W / 12) : mouvementReduit.matches ? (W - 44) / 6.4 : 86;
+    const ideal = W >= 600 ? Math.min(106, W / 13.5) : mouvementReduit.matches ? (W - 44) / 6.4 : 78;
     const c = Math.round(Math.max(52, Math.min(ideal, dispo)));
     pub.style.setProperty('--case', c + 'px');
     dimensionnerToile(c);
