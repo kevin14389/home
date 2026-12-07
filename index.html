@@ -24,7 +24,7 @@
   .stars span{position:absolute;border-radius:50%;background:#B5D4F4}
   /* overflow visible : le soleil et la lune peuvent monter dans le ciel au-dessus du dessin */
   .paysage{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block;overflow:visible}
-  .intro{position:relative;z-index:2;max-width:40rem;
+  .intro{position:relative;z-index:2;max-width:46rem;
     padding:clamp(1.5rem,5vw,3.5rem);
     padding-top:max(clamp(1.5rem,8vh,4rem),env(safe-area-inset-top));
     padding-left:max(clamp(1.5rem,5vw,3.5rem),env(safe-area-inset-left))}
@@ -34,6 +34,7 @@
   .mail{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.55rem 1.2rem;border-radius:999px;border:1px solid;text-decoration:none;font-size:1rem;transition:transform .15s}
   .mail:hover{transform:translateY(-1px)}
   .mail svg{width:1.1em;height:1.1em}
+  .mail[hidden]{display:none}
 
   /* Saisons, comme sur le tableau de bord Home Assistant : feuilles mortes en automne, neige à Noël */
   .meteo{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1;display:none}
@@ -118,6 +119,72 @@
     .don-corps{height:auto;flex:1;min-height:min(540px,calc(94dvh - 160px))}
   }
   @media (prefers-reduced-motion:reduce){.don[open]{animation:none}}
+
+  /* La BD du jour, tirée par un petit avion comme une banderole publicitaire */
+  .scene{display:flex;flex-direction:column}
+  .pub{position:relative;z-index:2;margin:auto 0;width:100%;height:calc(var(--case) * 1.4 + 26px);--case:84px}
+  .pub[hidden]{display:none}
+  .avion{position:absolute;left:0;top:10px;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .avion:focus-visible{outline:3px solid var(--pc,#0C447C);outline-offset:6px;border-radius:10px}
+  .avion-vol{display:flex;align-items:center;animation:flotte 3.4s ease-in-out infinite alternate}
+  .toile{display:block;flex:none}
+  .filins{width:calc(var(--case) * .3);align-self:stretch;flex:none;overflow:visible}
+  .avion-dessin{width:max(100px,calc(var(--case) * 1.35));height:auto;flex:none;overflow:visible}
+  .helice{transform-box:fill-box;transform-origin:center;animation:helice .14s linear infinite}
+  .avion .feu{display:none}
+  body.nuit .avion .feu{display:inline;animation:clignote 1.2s steps(1) infinite}
+  @keyframes flotte{to{transform:translateY(-7px)}}
+  @keyframes helice{50%{transform:scaleY(.2)}}
+  @keyframes clignote{50%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.avion-vol,.helice,body.nuit .avion .feu{animation:none}}
+
+  /* Lecteur : une case à la fois, en grand */
+  .lecteur{border:0;padding:0;margin:auto;width:min(720px,calc(100vw - 24px),calc(100dvh - 150px));max-width:none;max-height:calc(100dvh - 24px);
+    border-radius:20px;overflow:hidden;background:var(--bd-sol,#3B6D11);color:#F3F8EE;font-family:inherit;box-shadow:0 24px 60px rgba(4,44,83,.35)}
+  .lecteur[open]{display:flex;flex-direction:column;animation:donIn .22s ease-out}
+  .lecteur::backdrop{background:rgba(4,44,83,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .lecteur-tete{display:flex;align-items:center;gap:.75rem;padding:.8rem .6rem .7rem 1.25rem;flex:none}
+  .lecteur-tete p{font-size:.85rem;opacity:.85}
+  .lecteur-tete h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:400;font-size:1.5rem;line-height:1.1}
+  .lecteur-piste{display:flex;flex:none;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+  .lecteur-piste::-webkit-scrollbar{display:none}
+  .lecteur-piste:focus{outline:none}
+  .lecteur-piste div{flex:0 0 100%;padding:0 1rem;scroll-snap-align:start}
+  .lecteur-piste img{display:block;width:100%;height:auto;aspect-ratio:1;border:3px solid #2C2C2A;border-radius:14px;background:#fff}
+  .lecteur-pied{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex:none;padding:.55rem .6rem calc(.6rem + env(safe-area-inset-bottom))}
+  .lecteur-pied button{width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(243,248,238,.55);border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+  .lecteur-pied button:disabled{opacity:.3;cursor:default}
+  .lecteur-pied button:focus-visible{outline:2px solid #F3F8EE;outline-offset:2px}
+  .lecteur-pied svg{width:20px;height:20px}
+  .points{display:flex;gap:.55rem}
+  .points i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.35;transition:opacity .2s}
+  .points i.vu{opacity:1}
+  .lecteur-outil{margin-left:auto;flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+  .lecteur-outil svg{width:22px;height:22px}
+  .lecteur-outil:hover,.lecteur-outil[aria-expanded="true"]{background:rgba(243,248,238,.18)}
+  .lecteur-outil + .don-fermer{margin-left:0}
+  .lecteur-outil:focus-visible,.don-fermer:focus-visible,.cal-grille button:focus-visible,.cal-tete button:focus-visible{outline:2px solid #F3F8EE;outline-offset:2px}
+  /* Calendrier : chaque jour qui a sa BD se clique */
+  .calendrier{padding:0 1rem calc(1rem + env(safe-area-inset-bottom))}
+  .calendrier[hidden],#vueBD[hidden]{display:none}
+  .cal-tete{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.6rem}
+  .cal-tete p{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.3rem}
+  .cal-tete button{width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(243,248,238,.55);border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+  .cal-tete button:disabled{opacity:.3;cursor:default}
+  .cal-tete svg{width:20px;height:20px}
+  .cal-grille{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .cal-grille abbr{text-align:center;font-size:.8rem;opacity:.8;text-decoration:none;padding:.2rem 0}
+  .cal-grille span,.cal-grille button{min-height:44px;display:grid;place-items:center;border-radius:10px;font:inherit;font-size:.95rem}
+  .cal-grille span{opacity:.4}
+  .cal-grille button{border:1px solid rgba(243,248,238,.5);background:rgba(243,248,238,.12);color:inherit;font-weight:700;cursor:pointer}
+  .cal-grille button:hover{background:rgba(243,248,238,.24)}
+  .cal-grille button[aria-current="true"]{background:#F3F8EE;color:var(--bd-sol,#3B6D11);border-color:#F3F8EE}
+  .cal-grille .aujourdhui{box-shadow:inset 0 -3px 0 #FAC775}
+  @media (max-width:600px){
+    .lecteur{width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:96dvh}
+    .lecteur[open]{animation:donUp .25s ease-out}
+  }
+  @media (prefers-reduced-motion:reduce){.lecteur[open]{animation:none}.case{transition:none}}
 </style>
 </head>
 <body>
@@ -142,6 +209,36 @@
       <span id="cafetxt">Offrir un café</span>
     </a>
     </div>
+  </div>
+
+  <div class="pub" id="pub" hidden>
+    <button class="avion" id="avion" type="button" aria-haspopup="dialog" aria-label="Lire la BD du jour">
+      <span class="avion-vol">
+        <canvas class="toile" id="toile" aria-hidden="true"></canvas>
+        <svg class="filins" viewBox="0 0 30 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3 L22 50 L30 50 M0 97 L22 50" fill="none" stroke="#5F5E5A" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+        <svg class="avion-dessin" viewBox="0 0 122 64" aria-hidden="true">
+          <path d="M-8 32 L16 33" stroke="#5F5E5A" stroke-width="1.5"/>
+          <path d="M17 29 L8 8 C7.5 6 9.5 5 11 6 L31 26 Z" fill="#B23F1E"/>
+          <path d="M68 21 C60 19 54 25 45 21" stroke="#F5C542" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+          <path d="M67 10 L70 2 L74 10 Z" fill="#444441"/>
+          <ellipse cx="73" cy="16" rx="9" ry="8" fill="#444441"/>
+          <ellipse cx="82" cy="19" rx="5.5" ry="4.2" fill="#5F5E5A"/>
+          <circle cx="84" cy="18.4" r=".9" fill="#2C2C2A"/><circle cx="85.7" cy="20" r=".9" fill="#2C2C2A"/>
+          <path d="M79 22.5 l2.5 -4" stroke="#F7F5EF" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M64 12.5 L73 12.5" stroke="#2C2C2A" stroke-width="1.8"/>
+          <circle cx="75.5" cy="12.5" r="3.6" fill="#B5D4F4" stroke="#2C2C2A" stroke-width="1.3"/>
+          <path d="M14 34 C12 27 18 25 26 26 L66 24 C88 22 104 26 110 32 C111 37 106 41 98 42 L28 44 C18 44 15 40 14 34 Z" fill="#D85A30"/>
+          <path d="M86 25 L90 15 L94 25 Z" fill="#B5D4F4" opacity=".9"/>
+          <path d="M30 35 L102 33" stroke="#FFF7EE" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="20" cy="35" rx="10" ry="2.8" fill="#993C1D"/>
+          <ellipse cx="66" cy="40" rx="21" ry="4.5" fill="#993C1D"/>
+          <circle class="feu" cx="46" cy="40.5" r="2.2" fill="#E8473F"/>
+          <path d="M74 43 L74 52" stroke="#2C2C2A" stroke-width="2.2"/><circle cx="74" cy="55" r="4.5" fill="#2C2C2A"/><circle cx="74" cy="55" r="1.6" fill="#888780"/>
+          <circle cx="111" cy="33" r="4.2" fill="#2C2C2A"/>
+          <ellipse class="helice" cx="114.5" cy="33" rx="2.4" ry="16" fill="#888780" opacity=".75"/>
+        </svg>
+      </span>
+    </button>
   </div>
 
   <svg class="paysage" viewBox="0 0 680 290" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -244,7 +341,7 @@
     </g>
 
     <!-- Papa -->
-    <g transform="translate(285,170) scale(0.85)">
+    <g id="papa" transform="translate(285,170) scale(0.85)">
       <rect x="-15" y="80" width="13" height="18" rx="2" fill="#444441"/><rect x="2" y="80" width="13" height="18" rx="2" fill="#444441"/>
       <rect id="pull" x="-22" y="40" width="44" height="42" rx="12" fill="#0C447C"/>
       <line x1="-20" y1="46" x2="-42" y2="62" class="manche" stroke="#0C447C" stroke-width="9" stroke-linecap="round"/><circle cx="-43" cy="63" r="4.5" fill="#F5C4B3"/>
@@ -268,6 +365,7 @@
     <g id="zzz" display="none" stroke="#E6F1FB" stroke-width="1.5" fill="none"><path d="M314 172 L322 172 L314 180 L322 180"/><path d="M326 160 L332 160 L326 166 L332 166"/><path d="M336 150 L340 150 L336 154 L340 154"/></g>
   </svg>
 </main>
+
 <!-- Bandes fixes invisibles : donnent à Safari la couleur du ciel (haut) et du sol (bas) -->
 <dialog class="don" id="don" aria-labelledby="donTitre">
   <div class="don-tete" id="donTete">
@@ -283,6 +381,35 @@
     <iframe id="donCadre" title="Faire un don via Ko-fi"></iframe>
   </div>
   <p class="don-pied">Paiement géré par Ko-fi · <a id="donLien" href="#" target="_blank" rel="noopener">ouvrir dans un nouvel onglet</a></p>
+</dialog>
+
+<dialog class="lecteur" id="lecteur" aria-labelledby="lecteurTitre">
+  <div class="lecteur-tete">
+    <div>
+      <p id="lecteurDate">Chez les Delatte</p>
+      <h2 id="lecteurTitre">La BD du jour</h2>
+    </div>
+    <button class="lecteur-outil" id="lecteurCal" type="button" aria-label="Historique des BD" aria-expanded="false" aria-controls="calendrier" title="Historique">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+    </button>
+    <button class="don-fermer" id="lecteurFermer" type="button" aria-label="Fermer">&times;</button>
+  </div>
+  <div id="vueBD">
+  <div class="lecteur-piste" id="lecteurPiste" tabindex="-1" autofocus></div>
+  <div class="lecteur-pied">
+    <button type="button" id="lecteurPrec" aria-label="Case précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="points" id="lecteurPoints" aria-hidden="true"><i class="vu"></i><i></i><i></i><i></i></div>
+    <button type="button" id="lecteurSuiv" aria-label="Case suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  </div>
+  <div class="calendrier" id="calendrier" hidden>
+    <div class="cal-tete">
+      <button type="button" id="calPrec" aria-label="Mois précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <p id="calMois" aria-live="polite"></p>
+      <button type="button" id="calSuiv" aria-label="Mois suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="cal-grille" id="calGrille"></div>
+  </div>
 </dialog>
 
 <div class="bord haut" id="bordHaut" aria-hidden="true"></div>
@@ -455,16 +582,22 @@
       : {vb:'0 0 680 290',   sx0:340, sx1:640, lune:600, sanglier:'translate(605,257) scale(0.8)'};
     paysage.setAttribute('viewBox', L.vb);
     $('boar').setAttribute('transform', L.sanglier);
+    placerPub();
+    const avecBD = !$('pub').hidden;
 
     // Ciel réellement visible, converti en unités du dessin : le haut de l'écran
     // (ou le bas du texte en portrait) devient une coordonnée y du SVG.
     const [, vy, , vh] = L.vb.split(' ').map(Number);
     const box = paysage.getBoundingClientRect();
     const parPx = vh / box.height;
-    const plafondPx = portrait.matches ? intro.getBoundingClientRect().bottom + 16 : 16;
+    const plafondPx = portrait.matches && !avecBD ? intro.getBoundingClientRect().bottom + 16 : 16;
     const plafond = vy + (plafondPx - box.top) * parPx;
 
-    if (portrait.matches) {
+    if (portrait.matches && avecBD) {
+      // Mobile avec la BD dans le ciel : le soleil monte en haut à droite, à côté du « Moien »
+      L.zenith = plafond + 30;
+      L.luneY  = plafond + 28;
+    } else if (portrait.matches) {
       // Mobile : on profite du grand ciel vide sous le texte
       const ciel = 170 - plafond;
       L.zenith = plafond + Math.max(28, ciel * 0.3);
@@ -492,6 +625,8 @@
     document.documentElement.style.backgroundColor = ciel;
     $('bordHaut').style.backgroundColor = ciel;
     $('bordBas').style.backgroundColor = c.h2;
+    $('pub').style.setProperty('--pc', c.pc);
+    $('lecteur').style.setProperty('--bd-sol', BANDE_BD[lum]);
     ['h0','pf','h1','pm','h2','po','cA','cB','bB'].forEach(id => $(id).setAttribute('fill', c[id]));
     $('river').setAttribute('stroke', c.rv);
     // Fenêtres : allumées selon la lumière, ou comme on les a laissées d'un clic (jusqu'au prochain changement de lumière)
@@ -668,6 +803,262 @@
     don.addEventListener('click', e => { if (e.target === don) don.close(); });
   }
 
+  // La BD du jour : un petit avion la tire dans le ciel, comme une banderole publicitaire.
+  // Une BD par jour, visible dès 9 h (heure belge). L'index et les cases sont dans bd/ (voir _atelier/LISEZMOI.md).
+  let EPISODES = [], episodeDuJour = null, episodeLu = null, vol = null;
+  // Le lecteur prend la couleur d'une colline de plus au premier plan, selon la lumière
+  const BANDE_BD = {matin:'#3B6D11', jour:'#3B6D11', soir:'#27500A', nuit:'#021F3B'};
+  const pub = $('pub'), avion = $('avion'), lecteur = $('lecteur'), lpiste = $('lecteurPiste');
+  const mouvementReduit = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const iso = (a, m, j) => a + '-' + String(m).padStart(2, '0') + '-' + String(j).padStart(2, '0');
+  function episodesSortis(){
+    const {annee, mois, jour} = calendrier(), auj = iso(annee, mois, jour);
+    return EPISODES.filter(e => e.date < auj || (e.date === auj && heure() >= 9));
+  }
+  const majuscule = t => t.charAt(0).toUpperCase() + t.slice(1);
+  function dateLongue(d){
+    const [a, m, j] = d.split('-').map(Number);
+    return majuscule(new Intl.DateTimeFormat('fr-BE', {weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}).format(new Date(Date.UTC(a, m - 1, j))));
+  }
+  function imageCase(ep, i){
+    const img = new Image(400, 400);
+    img.src = 'bd/' + ep.date + '/' + (i + 1) + '.svg';
+    img.alt = 'Case ' + (i + 1) + ' : ' + ep.cases[i];
+    img.decoding = 'async';
+    return img;
+  }
+
+  // L'avion et sa banderole : la BD la plus récente
+  function majAvion(){
+    const dispo = episodesSortis(), ep = dispo[dispo.length - 1];
+    if (!ep) { if (!pub.hidden) { pub.hidden = true; cadrage(); } return; }
+    if (episodeDuJour && episodeDuJour.date === ep.date && !pub.hidden) return;
+    episodeDuJour = ep;
+    chargerImagesToile(ep);
+    avion.setAttribute('aria-label', 'Lire la BD du jour : ' + ep.titre);
+    pub.hidden = false;
+    cadrage();
+  }
+  // Place libre dans le ciel : entre le texte et le haut de la famille, de la maison et du sanglier
+  function placerPub(){
+    const scene = $('scene');
+    if (pub.hidden) { scene.style.paddingBottom = ''; return; }
+    const bas = scene.getBoundingClientRect().bottom;
+    const hauts = ['maison', 'fiston', 'boar', 'papa'].map(id => $(id).getBoundingClientRect()).filter(r => r.height > 0).map(r => r.top);
+    const reserve = Math.max(0, Math.round(bas - Math.min(...hauts) + 12));
+    scene.style.paddingBottom = reserve + 'px';
+    const W = scene.clientWidth;
+    const dispo = innerHeight - (intro.offsetTop + intro.offsetHeight) - reserve - 52;
+    // Sans animation sur téléphone, l'avion reste immobile : la banderole doit tenir dans l'écran
+    const ideal = W >= 600 ? Math.min(130, W / 11) : mouvementReduit.matches ? (W - 48) / 5.8 : 96;
+    const c = Math.round(Math.max(52, Math.min(ideal, dispo)));
+    pub.style.setProperty('--case', c + 'px');
+    dimensionnerToile(c);
+    lancerVol();
+    majVent();
+  }
+
+  // La banderole : la BD peinte sur une toile, redessinée tranche par tranche pour onduler au vent.
+  // La vague part du mât (côté avion) et grandit vers le bout libre, avec ombre et reflets selon les plis.
+  const toile = $('toile'), pinceau = toile.getContext('2d'), MAT = 5;
+  let drap = null, imagesToile = [], mesures = null, boucleVent = 0;
+  function arrondi(d, x, y, w, h, r){ d.beginPath(); d.roundRect ? d.roundRect(x, y, w, h, r) : d.rect(x, y, w, h); }
+  function chargerImagesToile(ep){
+    imagesToile = ep.cases.map((_, i) => { const img = new Image(); img.src = 'bd/' + ep.date + '/' + (i + 1) + '.svg'; return img; });
+    Promise.all(imagesToile.map(img => img.decode().catch(() => {}))).then(peindreToile);
+  }
+  function dimensionnerToile(c){
+    const fs = Math.max(11, c * .15), W = 4 * c + 22, H = Math.round(c + 12 + fs * 1.3), A = Math.round(Math.max(6, c * .09));
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    mesures = {c, fs, W, H, A, dpr};
+    toile.style.width = (W + MAT) + 'px'; toile.style.height = (H + 2 * A) + 'px';
+    toile.width = Math.ceil((W + MAT) * dpr); toile.height = Math.ceil((H + 2 * A) * dpr);
+    peindreToile();
+  }
+  function peindreToile(){
+    if (!mesures || !episodeDuJour) return;
+    const {c, W, H, dpr} = mesures;
+    drap = document.createElement('canvas');
+    drap.width = Math.ceil(W * dpr); drap.height = Math.ceil(H * dpr);
+    const d = drap.getContext('2d');
+    d.scale(dpr, dpr);
+    d.fillStyle = '#FFFDF7'; arrondi(d, 0, 0, W, H, 3); d.fill();
+    imagesToile.forEach((img, i) => {
+      const x = 5 + i * (c + 4), y = 5;
+      d.save(); arrondi(d, x, y, c, c, 4); d.clip();
+      d.fillStyle = '#fff'; d.fillRect(x, y, c, c);
+      if (img.complete && img.naturalWidth) d.drawImage(img, x, y, c, c);
+      d.restore();
+      d.lineWidth = 2; d.strokeStyle = '#2C2C2A'; arrondi(d, x + 1, y + 1, c - 2, c - 2, 4); d.stroke();
+    });
+    const texte = 'BD du jour : ' + episodeDuJour.titre, police = s => '700 ' + s + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+    let fs = mesures.fs;
+    d.font = police(fs);
+    const large = d.measureText(texte).width;
+    if (large > W - 14) { fs *= (W - 14) / large; d.font = police(fs); }
+    d.fillStyle = '#0C447C'; d.textAlign = 'center';
+    d.fillText(texte, W / 2, c + 8 + fs);
+    dessinerToile(performance.now());
+  }
+  function dessinerToile(t){
+    if (!drap || !mesures) return;
+    const {W, H, A, dpr} = mesures, p = pinceau, fige = mouvementReduit.matches;
+    p.setTransform(dpr, 0, 0, dpr, 0, 0);
+    p.clearRect(0, 0, W + MAT, H + 2 * A);
+    const k = 2 * Math.PI / (W * .55), w = 2 * Math.PI / 1150, pas = 2, tranches = [];
+    for (let x = 0; x < W; x += pas) {
+      const amp = fige ? 0 : A * Math.pow(1 - x / W, .85);
+      const ph = k * x + w * t, ph2 = 2.3 * k * x + 1.7 * w * t;
+      const dy = amp * (Math.sin(ph) * .78 + Math.sin(ph2) * .22);
+      const pente = amp * k * (Math.cos(ph) * .78 + 2.3 * Math.cos(ph2) * .22);
+      tranches.push([x, dy, pente, Math.min(pas + .7, W - x)]);
+    }
+    // Ombre portée de la toile sur le ciel
+    p.fillStyle = 'rgba(4,44,83,.09)';
+    for (const [x, dy, , l] of tranches) p.fillRect(x, A + dy + 5, l, H);
+    // La toile, puis les plis : un peu plus sombre quand elle descend, plus claire quand elle remonte
+    for (const [x, dy, pente, l] of tranches) {
+      p.drawImage(drap, x * dpr, 0, l * dpr, H * dpr, x, A + dy, l, H);
+      if (Math.abs(pente) > .01) {
+        p.fillStyle = pente > 0 ? 'rgba(20,30,50,' + Math.min(.16, pente * .9) + ')' : 'rgba(255,255,255,' + Math.min(.2, -pente * .9) + ')';
+        p.fillRect(x, A + dy, l, H);
+      }
+    }
+    // Le mât, rigide, où s'attachent les filins
+    p.fillStyle = '#5F5E5A'; arrondi(p, W, A - 4, MAT - 1, H + 8, 2); p.fill();
+  }
+  function vent(t){ dessinerToile(t); boucleVent = requestAnimationFrame(vent); }
+  // Le vent ne souffle que si on le voit : pas d'animation cachée, lecteur ouvert ou mouvement réduit
+  function majVent(){
+    cancelAnimationFrame(boucleVent); boucleVent = 0;
+    if (pub.hidden || lecteur.open || document.hidden || mouvementReduit.matches) { dessinerToile(0); return; }
+    boucleVent = requestAnimationFrame(vent);
+  }
+  document.addEventListener('visibilitychange', majVent);
+  // Le vol : l'avion traverse le ciel de gauche à droite, en boucle ; il s'arrête sous la souris
+  function lancerVol(){
+    if (vol) { vol.cancel(); vol = null; }
+    const W = $('scene').clientWidth, w = avion.offsetWidth;
+    if (mouvementReduit.matches || !avion.animate) {
+      avion.style.transform = 'translateX(' + Math.round(W > w ? (W - w) / 2 : W - w) + 'px)';
+      return;
+    }
+    avion.style.transform = '';
+    const duree = (W + w) / (W < 600 ? 34 : 55) * 1000;
+    vol = avion.animate([{transform:'translateX(' + -w + 'px)'}, {transform:'translateX(' + W + 'px)'}], {duration:duree, iterations:Infinity});
+    // Au chargement, l'avion est déjà dans le ciel
+    const x0 = W > w ? (W - w) * .25 : W - w;
+    vol.currentTime = (x0 + w) / (W + w) * duree;
+  }
+  const pause = () => { if (vol) vol.pause(); }, reprise = () => { if (vol && !lecteur.open) vol.play(); };
+  avion.addEventListener('pointerenter', pause);
+  avion.addEventListener('pointerleave', reprise);
+  avion.addEventListener('focus', pause);
+  avion.addEventListener('blur', reprise);
+  avion.addEventListener('click', () => ouvrirLecteur(episodeDuJour));
+
+  // Lecteur : une case à la fois, en grand, en glissant ou avec les flèches
+  const caseLue = () => Math.round(lpiste.scrollLeft / Math.max(1, lpiste.clientWidth));
+  function majLecteur(){
+    const i = caseLue();
+    [...$('lecteurPoints').children].forEach((p, j) => p.classList.toggle('vu', j === i));
+    $('lecteurPrec').disabled = i <= 0;
+    $('lecteurSuiv').disabled = i >= lpiste.children.length - 1;
+  }
+  let attenteLecteur = 0;
+  lpiste.addEventListener('scroll', () => { cancelAnimationFrame(attenteLecteur); attenteLecteur = requestAnimationFrame(majLecteur); }, {passive:true});
+  function allerCase(i, direct){
+    i = Math.max(0, Math.min(lpiste.children.length - 1, i));
+    lpiste.scrollTo({left:i * lpiste.clientWidth, behavior:direct || mouvementReduit.matches ? 'auto' : 'smooth'});
+  }
+  function ouvrirLecteur(ep, i = 0){
+    if (!ep) return;
+    if (typeof lecteur.showModal !== 'function') { window.open('bd/' + ep.date + '/1.svg', '_blank', 'noopener'); return; }
+    episodeLu = ep;
+    $('lecteurDate').textContent = dateLongue(ep.date);
+    $('lecteurTitre').textContent = ep.titre;
+    lpiste.replaceChildren(...ep.cases.map((_, j) => { const d = document.createElement('div'); d.append(imageCase(ep, j)); return d; }));
+    montrerCalendrier(false);
+    if (!lecteur.open) { pause(); lecteur.showModal(); majVent(); }
+    allerCase(i, true); majLecteur();
+  }
+  $('lecteurPrec').addEventListener('click', () => allerCase(caseLue() - 1));
+  $('lecteurSuiv').addEventListener('click', () => allerCase(caseLue() + 1));
+  $('lecteurFermer').addEventListener('click', () => lecteur.close());
+  lecteur.addEventListener('click', e => { if (e.target === lecteur) lecteur.close(); });
+  lecteur.addEventListener('close', () => {
+    if (vol) vol.play();
+    majVent();
+    if (location.hash.startsWith('#bd-')) history.replaceState(null, '', location.pathname + location.search);
+  });
+  lecteur.addEventListener('keydown', e => {
+    if (!$('calendrier').hidden) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); allerCase(caseLue() + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); allerCase(caseLue() - 1); }
+  });
+
+  // Historique : un calendrier où chaque jour qui a sa BD se clique
+  let moisCal = {a:0, m:0};
+  function montrerCalendrier(oui){
+    const cal = $('calendrier'), vue = $('vueBD');
+    if (oui) {
+      cal.style.minHeight = vue.offsetHeight + 'px';
+      const [a, m] = episodeLu.date.split('-').map(Number);
+      moisCal = {a, m};
+      dessinerCalendrier();
+    }
+    cal.hidden = !oui; vue.hidden = oui;
+    $('lecteurCal').setAttribute('aria-expanded', String(oui));
+  }
+  $('lecteurCal').addEventListener('click', () => montrerCalendrier($('calendrier').hidden));
+  function dessinerCalendrier(){
+    const {a, m} = moisCal, dispo = episodesSortis(), parDate = new Map(dispo.map(e => [e.date, e]));
+    const {annee, mois, jour} = calendrier(), auj = iso(annee, mois, jour);
+    $('calMois').textContent = majuscule(new Intl.DateTimeFormat('fr-BE', {month:'long', year:'numeric', timeZone:'UTC'}).format(new Date(Date.UTC(a, m - 1, 1))));
+    const jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+    const cellules = jours.map(j => { const e = document.createElement('abbr'); e.textContent = j[0].toUpperCase(); e.title = j; return e; });
+    const decalage = (new Date(Date.UTC(a, m - 1, 1)).getUTCDay() + 6) % 7;
+    for (let i = 0; i < decalage; i++) cellules.push(document.createElement('span'));
+    const nb = new Date(Date.UTC(a, m, 0)).getUTCDate();
+    for (let j = 1; j <= nb; j++) {
+      const d = iso(a, m, j), ep = parDate.get(d);
+      let el;
+      if (ep) {
+        el = document.createElement('button');
+        el.type = 'button'; el.title = ep.titre;
+        el.setAttribute('aria-label', dateLongue(d) + ' : ' + ep.titre);
+        el.setAttribute('aria-current', episodeLu && episodeLu.date === d ? 'true' : 'false');
+        el.addEventListener('click', () => { ouvrirLecteur(ep); history.replaceState(null, '', '#bd-' + d); $('lecteurCal').focus(); });
+      } else el = document.createElement('span');
+      el.textContent = j;
+      if (d === auj) el.classList.add('aujourdhui');
+      cellules.push(el);
+    }
+    $('calGrille').replaceChildren(...cellules);
+    const courant = iso(a, m, 1).slice(0, 7);
+    $('calPrec').disabled = !dispo.some(e => e.date.slice(0, 7) < courant);
+    $('calSuiv').disabled = !dispo.some(e => e.date.slice(0, 7) > courant);
+  }
+  $('calPrec').addEventListener('click', () => { if (--moisCal.m < 1) { moisCal.m = 12; moisCal.a--; } dessinerCalendrier(); });
+  $('calSuiv').addEventListener('click', () => { if (++moisCal.m > 12) { moisCal.m = 1; moisCal.a++; } dessinerCalendrier(); });
+
+  // Chargement de l'index ; un lien #bd-2026-12-08 ouvre directement cette BD
+  let premierChargement = true;
+  function chargerBD(){
+    fetch('bd/episodes.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
+      EPISODES = (d.episodes || []).filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Array.isArray(e.cases) && e.cases.length === 4)
+        .sort((x, y) => x.date < y.date ? -1 : 1);
+      majAvion();
+      const lien = premierChargement && location.hash.match(/^#bd-(\d{4}-\d{2}-\d{2})$/);
+      premierChargement = false;
+      if (lien) ouvrirLecteur(episodesSortis().find(e => e.date === lien[1]));
+    }).catch(() => {});
+  }
+  chargerBD();
+  setInterval(majAvion, 60000);
+  setInterval(chargerBD, 30 * 60000);
+
   // C'est parti
   let attente = 0;
   window.addEventListener('resize', () => {
@@ -675,6 +1066,7 @@
     attente = requestAnimationFrame(cadrage);
   });
   cadrage();
+  if (document.fonts) document.fonts.ready.then(cadrage);
   // Les fondus ne s'activent qu'une fois la bonne période affichée
   requestAnimationFrame(() => requestAnimationFrame(() => $('scene').classList.add('pret')));
   setInterval(render, 60000);

@@ -1,0 +1,22 @@
+<g id="maison">
+      <rect x="362" y="226" width="48" height="40" fill="#2C2C2A"/>
+      <rect x="364" y="238" width="44" height="28" fill="#2C2C2A" stroke="#444441" stroke-width="0.8"/>
+      <path d="M364 245 L408 245 M364 252 L408 252 M364 259 L408 259" stroke="#444441" stroke-width="0.6"/>
+      <g fill="#D3D1C7"><rect x="366" y="228" width="1.6" height="8"/><rect x="371" y="227" width="1.6" height="5"/><rect x="375" y="229" width="1.6" height="7"/><rect x="380" y="227" width="1.6" height="9"/><rect x="385" y="228" width="1.6" height="4"/><rect x="389" y="227" width="1.6" height="8"/><rect x="394" y="229" width="1.6" height="6"/><rect x="399" y="227" width="1.6" height="9"/><rect x="404" y="228" width="1.6" height="5"/></g>
+      <path d="M406 203 L524 203 L512 180 L410 180 Z" fill="#444441"/>
+      <rect x="466" y="184" width="40" height="15" fill="#2C2C2A"/>
+      <path d="M476 184 L476 199 M486 184 L486 199 M496 184 L496 199 M466 191.5 L506 191.5" stroke="#5F5E5A" stroke-width="0.6"/>
+      <rect x="448" y="170" width="3" height="12" fill="#B4B2A9"/><rect x="446.5" y="168" width="6" height="3" fill="#B4B2A9"/>
+      <rect x="405" y="201" width="120" height="3" fill="#2C2C2A"/>
+      <rect x="410" y="204" width="110" height="30" fill="url(#clad)"/>
+      <rect x="416" y="207" width="76" height="22" fill="#2C2C2A"/>
+      <rect class="gl" x="418" y="209" width="12" height="18" fill="#444441"/><rect class="gl" x="447" y="209" width="7" height="18" fill="#444441"/><rect class="gl" x="480" y="209" width="10" height="18" fill="#444441"/>
+      <path d="M434 209 L434 227 M442 209 L442 227 M431 214 L446 214 M431 222 L446 222 M459 209 L459 227 M467 209 L467 227 M475 209 L475 227 M455 214 L479 214 M455 222 L479 222" stroke="#BA7517" stroke-width="1.1"/>
+      <rect x="410" y="234" width="57" height="32" fill="url(#batt)"/>
+      <rect x="420" y="242" width="22" height="9" fill="#2C2C2A"/><rect class="gl" x="421.5" y="243.5" width="19" height="6" fill="#444441"/>
+      <rect x="466" y="234" width="20" height="32" fill="url(#clad)"/>
+      <rect x="470" y="238" width="11" height="28" fill="#2C2C2A"/>
+      <rect x="484" y="226" width="68" height="42" fill="url(#clad)"/>
+      <rect x="484" y="226" width="68" height="1.5" fill="#854F0B"/>
+      <rect x="518" y="244" width="27" height="13" fill="#2C2C2A"/><rect class="gl" x="519.5" y="245.5" width="24" height="10" fill="#444441"/>
+    </g>

@@ -1,0 +1,44 @@
+{
+ "episodes": [
+  {
+   "date": "2026-12-07",
+   "titre": "Le mode Noël",
+   "cases": [
+    "6 décembre, 23 h 59. Papa dort dans son lit, bonnet de nuit sur la tête ; le réveil affiche 23:59.",
+    "Minuit pile : la guirlande s'allume, un sapin brille et l'enceinte annonce « Mode Noël activé ! ». Papa se réveille en sursaut, les bras en l'air.",
+    "Papa, téléphone en main : « Mais qui a programmé ça à minuit pile ?! ». Fiston, à la porte avec son bonnet de Noël : « C'est toi, papa ! »",
+    "Pendant ce temps, dehors : la maison illuminée sous la neige, et le sanglier en bonnet rouge qui lance « Schéi Chrëschtdeeg ! »"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "titre": "Le surplus solaire",
+   "cases": [
+    "Plein soleil, la voiture est branchée à la borne de la maison. Papa, téléphone en main : « Plein soleil : la voiture se recharge au surplus. Gratuit ! »",
+    "Des nuages cachent le soleil et l'appli n'affiche plus que 0,2 kW de surplus. Papa transpire : « Non, non, non… »",
+    "Fiston fait la danse du soleil, bras levés : « La danse du soleil ! ». Papa se tape le front : « Ça ne marche jamais, ça… »",
+    "Le sanglier éternue un énorme « ATCHOUM ! » qui chasse les nuages : le surplus remonte à 6,1 kW. Papa et fiston restent bouche bée ; le sanglier : « De rien. »"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "titre": "Intrus sur la terrasse",
+   "cases": [
+    "En pleine nuit, le téléphone affiche « Caméra terrasse, mouvement détecté, 02:47 ». Papa, à moitié endormi : « Hein… ? »",
+    "Sur la terrasse, en pyjama rayé et bonnet de nuit, papa braque sa lampe torche : « Qui va là ?! »",
+    "Le faisceau révèle le sanglier, qui fait coucou de la patte : « Coucou ! ». Papa sursaute.",
+    "Au matin dans la cuisine, papa fatigué boit son café. Fiston, tablette en main : « Papa, le sanglier a encore fait 37 coucous à la caméra ! ». Papa : « Je vais lui créer un compte Home Assistant. »"
+   ]
+  },
+  {
+   "date": "2026-12-10",
+   "titre": "Gudde Moien",
+   "cases": [
+    "Un matin dehors. Papa : « Leçon de luxembourgeois ! Bonjour, c'est Moien. ». Fiston répète : « Moien ! »",
+    "Papa : « Et merci, c'est Merci villmools. ». Fiston, perplexe : « Merci… vill-quoi ? »",
+    "Papa : « Et les beignets de pommes de terre, ce sont des Gromperekichelcher. ». Fiston a des étoiles dans les yeux et rêve de beignets.",
+    "Le lendemain, le sanglier passe et dit « Moien ! ». Fiston crie, bras en l'air : « GROMPEREKICHELCHER ! ». Papa se tape le front : « Il n'a retenu que celui-là… »"
+   ]
+  }
+ ]
+}
