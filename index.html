@@ -906,12 +906,12 @@
     const {W, H, A, dpr} = mesures, p = pinceau, fige = mouvementReduit.matches;
     p.setTransform(dpr, 0, 0, dpr, 0, 0);
     p.clearRect(0, 0, W + MAT, H + 2 * A);
-    const k = 2 * Math.PI / (W * .55), w = 2 * Math.PI / 1150, pas = 2, tranches = [];
+    const k = 2 * Math.PI / (W * .7), w = 2 * Math.PI / 2600, pas = 2, tranches = [];
     for (let x = 0; x < W; x += pas) {
       const amp = fige ? 0 : A * Math.pow(1 - x / W, .85);
-      const ph = k * x + w * t, ph2 = 2.3 * k * x + 1.7 * w * t;
+      const ph = k * x + w * t, ph2 = 2.1 * k * x + 1.4 * w * t;
       const dy = amp * (Math.sin(ph) * .78 + Math.sin(ph2) * .22);
-      const pente = amp * k * (Math.cos(ph) * .78 + 2.3 * Math.cos(ph2) * .22);
+      const pente = amp * k * (Math.cos(ph) * .78 + 2.1 * Math.cos(ph2) * .22);
       tranches.push([x, dy, pente, Math.min(pas + .7, W - x)]);
     }
     // Ombre portée de la toile sur le ciel
