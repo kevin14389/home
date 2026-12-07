@@ -142,10 +142,7 @@
   /* La BD du jour, tirée par un petit avion comme une banderole publicitaire */
   .scene{display:flex;flex-direction:column}
   .pub{position:relative;z-index:2;margin:auto 0;width:100%;--case:84px}
-  .pub-titre,.pub-note{padding:0 clamp(1.5rem,5vw,3.5rem);padding-left:max(clamp(1.5rem,5vw,3.5rem),env(safe-area-inset-left))}
-  .pub-titre{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:400;font-size:clamp(1.4rem,3.2vw,1.9rem);line-height:1.15}
-  .pub-note{font-size:.9rem;line-height:1.4}
-  .pub-ciel{position:relative;height:calc(var(--case) * 1.4 + 26px)}
+  .pub-ciel{position:relative;height:calc(var(--case) * 1.65 + 34px)}
   .pub[hidden]{display:none}
   .avion{position:absolute;left:0;top:10px;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .avion:focus-visible{outline:3px solid var(--pc,#0C447C);outline-offset:6px;border-radius:10px}
@@ -235,7 +232,6 @@
   </div>
 
   <div class="pub" id="pub" hidden>
-    <h2 class="pub-titre" id="pubTitre">BD du jour</h2>
     <div class="pub-ciel">
     <button class="avion" id="avion" type="button" aria-haspopup="dialog" aria-label="Lire la BD du jour">
       <span class="avion-vol">
@@ -265,7 +261,6 @@
       </span>
     </button>
     </div>
-    <p class="pub-note" id="pubNote">Une nouvelle BD chaque jour à 9&nbsp;h.</p>
   </div>
 
   <svg class="paysage" viewBox="0 0 680 290" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -653,7 +648,6 @@
     $('bordHaut').style.backgroundColor = ciel;
     $('bordBas').style.backgroundColor = c.h2;
     $('pub').style.setProperty('--pc', c.pc);
-    $('pubTitre').style.color = c.t1; $('pubNote').style.color = c.t2;
     $('lecteur').style.setProperty('--bd-sol', BANDE_BD[lum]);
     ['h0','pf','h1','pm','h2','po','cA','cB','bB'].forEach(id => $(id).setAttribute('fill', c[id]));
     $('river').setAttribute('stroke', c.rv);
@@ -864,7 +858,7 @@
     if (episodeDuJour && episodeDuJour.date === ep.date && !pub.hidden) return;
     episodeDuJour = ep;
     chargerImagesToile(ep);
-    avion.setAttribute('aria-label', 'Lire la BD du jour : ' + ep.titre);
+    avion.setAttribute('aria-label', 'Lire la BD du jour : ' + ep.titre + '. Une nouvelle BD chaque jour à 9 h.');
     pub.hidden = false;
     cadrage();
   }
@@ -877,7 +871,7 @@
     const reserve = Math.max(0, Math.round(bas - Math.min(...hauts) + 12));
     scene.style.paddingBottom = reserve + 'px';
     const W = scene.clientWidth;
-    const dispo = innerHeight - (intro.offsetTop + intro.offsetHeight) - reserve - 52 - $('pubTitre').offsetHeight - $('pubNote').offsetHeight;
+    const dispo = innerHeight - (intro.offsetTop + intro.offsetHeight) - reserve - 70;
     // Sans animation sur téléphone, l'avion reste immobile : la banderole doit tenir dans l'écran
     const ideal = W >= 600 ? Math.min(106, W / 13.5) : mouvementReduit.matches ? (W - 44) / 6.4 : 78;
     const c = Math.round(Math.max(52, Math.min(ideal, dispo)));
@@ -897,36 +891,48 @@
     Promise.all(imagesToile.map(img => img.decode().catch(() => {}))).then(peindreToile);
   }
   function dimensionnerToile(c){
-    const fs = Math.max(11, c * .15), W = 4 * c + 22, H = Math.round(c + 12 + fs * 1.3), A = Math.round(Math.max(6, c * .09));
+    const fs = Math.max(12, c * .16), fn = Math.max(10, c * .125), W = 4 * c + 22;
+    const haut = Math.round(5 + fs * 1.25 + 2), H = Math.round(haut + c + 5 + fn * 1.3 + 3), A = Math.round(Math.max(6, c * .09));
     const dpr = Math.min(3, window.devicePixelRatio || 1);
-    mesures = {c, fs, W, H, A, dpr};
+    mesures = {c, fs, fn, haut, W, H, A, dpr};
     toile.style.width = (W + MAT) + 'px'; toile.style.height = (H + 2 * A) + 'px';
     toile.width = Math.ceil((W + MAT) * dpr); toile.height = Math.ceil((H + 2 * A) * dpr);
     peindreToile();
   }
   function peindreToile(){
     if (!mesures || !episodeDuJour) return;
-    const {c, W, H, dpr} = mesures;
+    const {c, W, H, haut, dpr} = mesures;
     drap = document.createElement('canvas');
     drap.width = Math.ceil(W * dpr); drap.height = Math.ceil(H * dpr);
     const d = drap.getContext('2d');
     d.scale(dpr, dpr);
     d.fillStyle = '#FFFDF7'; arrondi(d, 0, 0, W, H, 3); d.fill();
     imagesToile.forEach((img, i) => {
-      const x = 5 + i * (c + 4), y = 5;
+      const x = 5 + i * (c + 4), y = haut;
       d.save(); arrondi(d, x, y, c, c, 4); d.clip();
       d.fillStyle = '#fff'; d.fillRect(x, y, c, c);
       if (img.complete && img.naturalWidth) d.drawImage(img, x, y, c, c);
       d.restore();
       d.lineWidth = 2; d.strokeStyle = '#2C2C2A'; arrondi(d, x + 1, y + 1, c - 2, c - 2, 4); d.stroke();
     });
-    const texte = episodeDuJour.titre, police = s => '700 ' + s + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+    // Au-dessus : « BD du jour » en gras, puis le titre ; en dessous, en plus petit : le rendez-vous de 9 h
+    const police = (g, t) => g + ' ' + t + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+    const debut = 'BD du jour', suite = ' : ' + episodeDuJour.titre;
     let fs = mesures.fs;
-    d.font = police(fs);
-    const large = d.measureText(texte).width;
-    if (large > W - 14) { fs *= (W - 14) / large; d.font = police(fs); }
-    d.fillStyle = '#0C447C'; d.textAlign = 'center';
-    d.fillText(texte, W / 2, c + 8 + fs);
+    const largeurTitre = () => { d.font = police(800, fs); const a = d.measureText(debut).width; d.font = police(600, fs); return [a, d.measureText(suite).width]; };
+    let [l1, l2] = largeurTitre();
+    if (l1 + l2 > W - 14) { fs *= (W - 14) / (l1 + l2); [l1, l2] = largeurTitre(); }
+    const x0 = (W - l1 - l2) / 2, y1 = 5 + fs;
+    d.textAlign = 'left'; d.fillStyle = '#0C447C';
+    d.font = police(800, fs); d.fillText(debut, x0, y1);
+    d.font = police(600, fs); d.fillText(suite, x0 + l1, y1);
+    let fn = mesures.fn;
+    const note = 'Une nouvelle BD chaque jour à 9\u00a0h';
+    d.font = police(500, fn);
+    const ln = d.measureText(note).width;
+    if (ln > W - 14) { fn *= (W - 14) / ln; d.font = police(500, fn); }
+    d.textAlign = 'center'; d.fillStyle = '#3F5F80';
+    d.fillText(note, W / 2, haut + c + 3 + fn);
     dessinerToile(performance.now());
   }
   function dessinerToile(t){
