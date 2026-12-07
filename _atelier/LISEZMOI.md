@@ -28,8 +28,25 @@ Ce dossier contient tout pour la dessiner :
   - la cuisine et le poêle à bois ;
   - le jardin et les saisons ;
   - le sanglier qui s'invite.
-- Coller à la date : saison, fêtes du moment (Saint-Nicolas, Noël, Nouvel An, Carnaval, Pâques, rentrée, Halloween…), jour de la semaine.
 - Ne jamais refaire un gag déjà paru : lire d'abord les titres et les textes de `bd/episodes.json`.
+
+## Chaque BD part de la date du jour
+
+Le gag naît de ce qui rend ce jour particulier. Cette date doit se voir dans la BD : un récitatif (« 1er avril »), un décor ou une réplique. Chercher dans cet ordre et prendre le premier qui s'applique :
+
+1. **Une date personnelle donnée par la consigne du jour**, par exemple un anniversaire. Ces dates ne s'écrivent jamais dans ce dépôt.
+   - Dans la BD, ni prénom, ni âge, ni année de naissance.
+   - On fête simplement : gâteau, bougies, cadeau, surprise ratée, le sanglier invité.
+2. **Une fête ou tradition de Belgique ou du Luxembourg** :
+   - **Hiver** : Nouvel An, galette des rois, Chandeleur, Saint-Valentin, Carnaval, Buergbrennen.
+   - **Printemps** : Pâques, poisson d'avril, 1er mai, fête des mères.
+   - **Été** : fête des pères, fête nationale luxembourgeoise (23 juin), fête nationale belge (21 juillet), Schueberfouer.
+   - **Automne** : rentrée, Halloween, Toussaint, Saint-Martin.
+   - **Décembre** : Saint-Nicolas, Noël, Saint-Sylvestre.
+   - La veille ou le lendemain d'une grande fête compte aussi.
+   - Pour une fête dont la date change chaque année, vérifier cette année-là avec une recherche web.
+3. **Une journée mondiale ou internationale du jour**, si elle est amusante et familiale.
+4. **Sinon** : la saison, la météo d'Ardenne à cette période, le jour de la semaine (lundi difficile, vendredi soir, week-end), les vacances scolaires.
 
 ## Ce qu'on ne fait jamais (le site est public)
 
