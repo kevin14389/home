@@ -1,4 +1,4 @@
 User-agent: *
-Disallow: /_atelier/
+Allow: /
 
 Sitemap: https://delatte.lu/sitemap.xml
