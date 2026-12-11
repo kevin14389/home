@@ -232,15 +232,68 @@ def note(x, y, s=1, couleur='#F5C542'):
             f'<rect x="3.6" y="-8" width="1.8" height="20"/><path d="M3.6 -8 Q12 -6 11 2 Q9 -3 5.4 -3 Z"/></g>')
 
 
-def voiture(x, y, s=1):
-    """Voiture électrique vue de côté, tournée vers la droite, roues à y=0."""
-    c = ('<path d="M0 -4 L0 -15 Q2 -21 12 -22 L24 -32 Q28 -35 36 -35 L62 -35 Q70 -35 76 -28 L82 -22 Q94 -21 98 -15 L98 -4 Z" fill="#3D5A80"/>'
-         '<path d="M27 -30 L35 -32 L47 -32 L47 -23 L21 -23 Z" fill="#B5D4F4"/><path d="M51 -32 L62 -32 Q68 -32 72 -26 L74 -23 L51 -23 Z" fill="#B5D4F4"/>'
-         '<rect x="90" y="-17" width="7" height="4" rx="1.5" fill="#FAC775"/><rect x="1" y="-17" width="5" height="4" rx="1.5" fill="#E8473F"/>'
-         '<circle cx="20" cy="-4" r="9" fill="#2C2C2A"/><circle cx="20" cy="-4" r="4" fill="#B4B2A9"/>'
-         '<circle cx="78" cy="-4" r="9" fill="#2C2C2A"/><circle cx="78" cy="-4" r="4" fill="#B4B2A9"/>'
-         '<rect x="86" y="-24" width="5" height="4" rx="1" fill="#5CC98A"/>')
+def voiture(x, y, s=1, charge=False):
+    """La BMW de papa (Série 3 Touring gris argent) vue de côté, tournée vers la droite.
+    Sol à y=+5, roues de rayon 7,2 centrées à y=-2,2, toit vers y=-26 ; trappe de recharge vers (88, -12).
+    charge=True allume le voyant vert de la trappe. La plaque n'est jamais visible de profil."""
+    import math
+    passage = lambda cx: f'<circle cx="{cx}" cy="-2.2" r="8.6" fill="#3A3D40"/>'
+    roue = lambda cx: (f'<circle cx="{cx}" cy="-2.2" r="7.2" fill="#1A1A18"/><circle cx="{cx}" cy="-2.2" r="4.8" fill="#C9CCCF"/>'
+                       + ''.join(f'<path d="M{cx} -2.2 L{cx + 4.3 * math.cos(a):.2f} {-2.2 + 4.3 * math.sin(a):.2f}" stroke="#7E8387" stroke-width="1.1"/>'
+                                 for a in [n * 2 * math.pi / 5 - math.pi / 2 for n in range(5)])
+                       + f'<circle cx="{cx}" cy="-2.2" r="1.3" fill="#6B6F73"/>')
+    c = ('<ellipse cx="50" cy="5" rx="50" ry="2" fill="#000" opacity=".18"/><g transform="translate(0,5.5)">'
+         # caisse : break bas et long, capot plongeant, hayon presque vertical
+         '<path d="M2 -6 L2 -17 Q2 -20 3.5 -24 L5 -28.5 Q6.5 -31 10 -31.2 L48 -31.2 Q53 -31 57 -28 L65 -21.8 L92 -19.3 Q98 -18.6 99.5 -15.5 L100 -11 Q100 -6.5 98 -6 Z" fill="#B3B7BA"/>'
+         '<path d="M2 -11 L100 -10.4 L100 -11 Q100 -6.5 98 -6 L2 -6 Z" fill="#A6AAAD"/>'
+         '<path d="M12 -32.2 L47 -32.2" stroke="#2C2C2A" stroke-width="1.3" stroke-linecap="round"/>'
+         # vitres, montants noirs, jonc chromé
+         '<path d="M7.5 -23.5 L9 -28 Q10 -29.6 12.5 -29.6 L46 -29.6 Q51 -29.4 54.5 -26.8 L61.5 -21.8 L8.5 -21.8 Z" fill="#33404B"/>'
+         '<path d="M40 -29 L37 -24 L39 -24 L43 -29 Z" fill="#5A6B78" opacity=".6"/>'
+         '<rect x="34" y="-29.6" width="2.6" height="7.8" fill="#2C2C2A"/><rect x="21.5" y="-29.6" width="2.2" height="7.8" fill="#2C2C2A"/>'
+         '<path d="M8.5 -21.8 L61.5 -21.8" stroke="#D8DBDE" stroke-width=".8"/>'
+         '<path d="M6 -17.2 L94 -15.6" stroke="#C9CCCF" stroke-width=".8"/><path d="M28 -10.6 L74 -10.1" stroke="#8C9195" stroke-width=".6"/>'
+         '<rect x="44" y="-19.8" width="4" height="1" rx=".5" fill="#C9CCCF"/><rect x="25" y="-19.6" width="4" height="1" rx=".5" fill="#C9CCCF"/>'
+         '<path d="M60 -22 L64.5 -24.4 Q66.2 -23 64.8 -21.2 Z" fill="#9DA2A6"/>'
+         # phare, bord de calandre, prise d'air, feu arrière
+         '<path d="M93 -17.4 L99.3 -16.8 L99.8 -14.6 L94.5 -15.2 Z" fill="#DDE3E7"/><path d="M93.6 -16.9 L99 -16.4" stroke="#FFFFFF" stroke-width=".5"/>'
+         '<rect x="98.4" y="-14.6" width="1.9" height="3.4" rx=".6" fill="#2C2C2A" stroke="#DADDE0" stroke-width=".4"/>'
+         '<path d="M91 -9.2 L99.7 -9.2 L99.3 -6.4 L90.4 -6.4 Z" fill="#3A3F44"/>'
+         '<path d="M2 -21.2 L8.5 -20.8 L8.5 -18 L2 -18.6 Z" fill="#B3261E"/><path d="M2.6 -20.4 L7.8 -20.1" stroke="#E8473F" stroke-width=".6"/>'
+         # trappe de recharge (hybride rechargeable)
+         '<rect x="86.2" y="-19" width="3.6" height="3" rx=".8" fill="#A6AAAD" stroke="#8C9195" stroke-width=".4"/>'
+         + ('<circle cx="88" cy="-17.5" r="1" fill="#5CC98A"/><circle cx="88" cy="-17.5" r="2.4" fill="#5CC98A" opacity=".3"/>' if charge else '')
+         + '</g>')
+    # Les passages de roue se dessinent sous la caisse, les roues par-dessus
+    c = c.replace('<g transform="translate(0,5.5)">', passage(21) + passage(81) + '<g transform="translate(0,5.5)">', 1) + roue(21) + roue(81)
     return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def bmw_face(phares=False):
+    """La BMW de papa vue de face, roues au sol en y=0, largeur ±15,8 avec les rétros, hauteur ~16,5.
+    phares=True : appel de phare (phares allumés avec halo). Plaque toujours vierge."""
+    phare = '#FFF6CC' if phares else '#DDE3E7'
+    halo = ('<circle cx="-10.4" cy="-11.2" r="6.5" fill="#FFF6CC" opacity=".45"/><circle cx="10.4" cy="-11.2" r="6.5" fill="#FFF6CC" opacity=".45"/>'
+            '<circle cx="-10.4" cy="-11.2" r="3.4" fill="#FFF8DA" opacity=".8"/><circle cx="10.4" cy="-11.2" r="3.4" fill="#FFF8DA" opacity=".8"/>') if phares else ''
+    barrettes = ' '.join(f'M{x:.2f} -11.2 L{x:.2f} -8.7' for x in [-6.55 + .8 * n for n in range(8)] + [0.95 + .8 * n for n in range(8)])
+    return ('<g transform="scale(1.05,.78)">'
+            '<ellipse cx="0" cy="0" rx="15" ry="1.1" fill="#000" opacity=".35"/>'
+            '<rect x="-13.2" y="-2.7" width="3.3" height="2.7" rx=".8" fill="#1A1A18"/><rect x="9.9" y="-2.7" width="3.3" height="2.7" rx=".8" fill="#1A1A18"/>'
+            '<path d="M-10.9 -14.6 L10.9 -14.6 L8.7 -20.3 Q0 -21.1 -8.7 -20.3 Z" fill="#9DA2A6"/>'
+            '<path d="M-10 -15 L10 -15 L8.1 -19.7 Q0 -20.3 -8.1 -19.7 Z" fill="#33404B"/>'
+            '<path d="M-5.6 -19.3 L-3 -19.4 L-5.4 -15.4 L-8 -15.4 Z" fill="#5A6B78" opacity=".7"/>'
+            '<path d="M-10.6 -14.9 L-14.6 -15.4 Q-15.4 -14.6 -14.6 -13.9 L-10.6 -13.8 Z M10.6 -14.9 L14.6 -15.4 Q15.4 -14.6 14.6 -13.9 L10.6 -13.8 Z" fill="#9DA2A6"/>'
+            '<path d="M-11.8 -13.6 L11.8 -13.6 L10.9 -14.6 L-10.9 -14.6 Z" fill="#C9CCCF"/>'
+            '<path d="M-12.4 -2.2 L12.4 -2.2 Q13.25 -2.2 13.25 -3.2 L13.25 -11.6 Q13.25 -13.2 11.8 -13.6 L-11.8 -13.6 Q-13.25 -13.2 -13.25 -11.6 L-13.25 -3.2 Q-13.25 -2.2 -12.4 -2.2 Z" fill="#B3B7BA"/>'
+            '<path d="M-13.25 -5.6 L13.25 -5.6 L13.25 -3.2 Q13.25 -2.2 12.4 -2.2 L-12.4 -2.2 Q-13.25 -2.2 -13.25 -3.2 Z" fill="#A6AAAD"/>'
+            f'<path d="M-12.9 -12.3 L-7.9 -11.7 L-7.9 -10.2 L-12.4 -10.7 Z M12.9 -12.3 L7.9 -11.7 L7.9 -10.2 L12.4 -10.7 Z" fill="{phare}"/>'
+            '<path d="M-12.4 -11.9 L-8.3 -11.4 M12.4 -11.9 L8.3 -11.4" stroke="#FFFFFF" stroke-width=".45"/>'
+            '<rect x="-7.4" y="-11.7" width="7" height="3.5" rx="1.5" fill="#2C2C2A" stroke="#E2E5E8" stroke-width=".7"/><rect x=".4" y="-11.7" width="7" height="3.5" rx="1.5" fill="#2C2C2A" stroke="#E2E5E8" stroke-width=".7"/>'
+            f'<path d="{barrettes}" stroke="#D3D7DB" stroke-width=".38"/>'
+            '<path d="M-9.3 -7.6 L9.3 -7.6 L8.4 -3.2 L-8.4 -3.2 Z" fill="#3A3F44"/>'
+            '<path d="M-13 -8.2 L-10.6 -7.6 L-10.8 -3.4 L-12.9 -3.6 Z M13 -8.2 L10.6 -7.6 L10.8 -3.4 L12.9 -3.6 Z" fill="#3A3F44"/>'
+            '<rect x="-3.8" y="-7.4" width="7.6" height="1.6" rx=".3" fill="#F7F5EF"/>'
+            + halo + '</g>')
 
 
 def bulle(x, y, w, lignes, queue=None, taille=15, cri=False, fond='#FFFFFF', h=None, gras=True):
