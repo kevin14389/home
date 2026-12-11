@@ -29,9 +29,9 @@ def bras(x0, y0, x1, y1, couleur, epaisseur, poignet=None, main=4.5):
 # ---------------------------------------------------------------- Papa
 def papa(bras_d='bas', bras_g='cote', yeux='ouverts', bouche='sourire', sourcils='normal',
          chapeau=None, pull='#0C447C', ebouriffe=False, sueur=False):
-    """Repère du site : tête vers (0,18), pieds à y=98. bras_d = bras à droite de l'image."""
+    """Repère du site : tête vers (0,13), pieds à y=98. bras_d = bras à droite de l'image."""
     avant, mains, devant = [], [], []
-    avant.append('<rect x="-15" y="80" width="13" height="10" rx="2" fill="#444441"/><rect x="2" y="80" width="13" height="10" rx="2" fill="#444441"/><g class="converse"><path d="M-3 87.5 L-15 87.5 L-15.4 90.8 C-17.8 91.2 -19.6 92.3 -19.9 94.6 L-19.9 95.6 L-3 95.6 Z" fill="#1E1E1E"/><path d="M-19.9 95.6 L-19.9 94.4 C-19.5 92.8 -18.2 92.1 -16.6 92.1 L-16 95.6 Z" fill="#F7F5EF"/><path d="M-13.4 88.8 l2.2 .2 M-13.9 90.2 l2.3 .4 M-15 91.4 l2.2 .6" stroke="#F7F5EF" stroke-width=".8" stroke-linecap="round"/><circle cx="-6.5" cy="90.6" r="1.5" fill="#F7F5EF"/><circle cx="-6.5" cy="90.6" r=".6" fill="#2B4C8C"/><rect x="-20.6" y="95.3" width="18.2" height="3.2" rx="1.1" fill="#F7F5EF"/><path d="M-20 96.5 L-3 96.5" stroke="#1E1E1E" stroke-width=".55"/></g><g class="converse" transform="scale(-1,1)"><path d="M-3 87.5 L-15 87.5 L-15.4 90.8 C-17.8 91.2 -19.6 92.3 -19.9 94.6 L-19.9 95.6 L-3 95.6 Z" fill="#1E1E1E"/><path d="M-19.9 95.6 L-19.9 94.4 C-19.5 92.8 -18.2 92.1 -16.6 92.1 L-16 95.6 Z" fill="#F7F5EF"/><path d="M-13.4 88.8 l2.2 .2 M-13.9 90.2 l2.3 .4 M-15 91.4 l2.2 .6" stroke="#F7F5EF" stroke-width=".8" stroke-linecap="round"/><circle cx="-6.5" cy="90.6" r="1.5" fill="#F7F5EF"/><circle cx="-6.5" cy="90.6" r=".6" fill="#2B4C8C"/><rect x="-20.6" y="95.3" width="18.2" height="3.2" rx="1.1" fill="#F7F5EF"/><path d="M-20 96.5 L-3 96.5" stroke="#1E1E1E" stroke-width=".55"/></g>')
+    avant.append('<rect x="-15" y="75" width="13" height="15" rx="2" fill="#444441"/><rect x="2" y="75" width="13" height="15" rx="2" fill="#444441"/><g class="converse"><path d="M-3 87.5 L-15 87.5 L-15.4 90.8 C-17.8 91.2 -19.6 92.3 -19.9 94.6 L-19.9 95.6 L-3 95.6 Z" fill="#1E1E1E"/><path d="M-19.9 95.6 L-19.9 94.4 C-19.5 92.8 -18.2 92.1 -16.6 92.1 L-16 95.6 Z" fill="#F7F5EF"/><path d="M-13.4 88.8 l2.2 .2 M-13.9 90.2 l2.3 .4 M-15 91.4 l2.2 .6" stroke="#F7F5EF" stroke-width=".8" stroke-linecap="round"/><circle cx="-6.5" cy="90.6" r="1.5" fill="#F7F5EF"/><circle cx="-6.5" cy="90.6" r=".6" fill="#2B4C8C"/><rect x="-20.6" y="95.3" width="18.2" height="3.2" rx="1.1" fill="#F7F5EF"/><path d="M-20 96.5 L-3 96.5" stroke="#1E1E1E" stroke-width=".55"/></g><g class="converse" transform="scale(-1,1)"><path d="M-3 87.5 L-15 87.5 L-15.4 90.8 C-17.8 91.2 -19.6 92.3 -19.9 94.6 L-19.9 95.6 L-3 95.6 Z" fill="#1E1E1E"/><path d="M-19.9 95.6 L-19.9 94.4 C-19.5 92.8 -18.2 92.1 -16.6 92.1 L-16 95.6 Z" fill="#F7F5EF"/><path d="M-13.4 88.8 l2.2 .2 M-13.9 90.2 l2.3 .4 M-15 91.4 l2.2 .6" stroke="#F7F5EF" stroke-width=".8" stroke-linecap="round"/><circle cx="-6.5" cy="90.6" r="1.5" fill="#F7F5EF"/><circle cx="-6.5" cy="90.6" r=".6" fill="#2B4C8C"/><rect x="-20.6" y="95.3" width="18.2" height="3.2" rx="1.1" fill="#F7F5EF"/><path d="M-20 96.5 L-3 96.5" stroke="#1E1E1E" stroke-width=".55"/></g>')
     corps = f'<rect x="-22" y="40" width="44" height="42" rx="12" fill="{pull}"/>'
     manche = '#B5D4F4' if pull.startswith('url') else pull
 
@@ -95,7 +95,8 @@ def papa(bras_d='bas', bras_g='cote', yeux='ouverts', bouche='sourire', sourcils
         tete.append('<path d="M-18 6 C-16 -14 0 -21 14 -16 C22 -13 27 -6 29 3 L22 3 C21 -1 18 -5 13 -7 C16 -2 17.5 2 18 6 Z" fill="#D7372B"/><rect x="-19.5" y="3" width="39" height="7" rx="3.5" fill="#F7F5EF"/><circle cx="29" cy="3.5" r="4.2" fill="#F7F5EF"/>')
     if sueur:
         tete.append('<path d="M22 4 Q26 10 22 12.5 Q18 10 22 4 Z" fill="#85B7EB"/>')
-    return ''.join(avant) + corps + ''.join(mains) + ''.join(tete) + ''.join(devant)
+    # Le haut du corps est remonté de 5 pour laisser de vraies jambes au-dessus des Converse
+    return avant[0] + '<g transform="translate(0,-5)">' + ''.join(avant[1:]) + corps + ''.join(mains) + ''.join(tete) + ''.join(devant) + '</g>'
 
 
 # ---------------------------------------------------------------- Hugo (le fiston)
