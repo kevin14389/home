@@ -63,6 +63,7 @@ Le gag naît de ce qui rend ce jour particulier. Cette date doit se voir dans la
    - `cases()` : renvoie 4 chaînes SVG, des cases de 400 × 400.
 2. **Dessiner avec la boîte à outils.** Lire les signatures dans `persos.py` et `decors.py` avant d'écrire.
    - **Personnages, déjà placés et mis à l'échelle** : `g(papa(...), x, y, échelle)`. Papa a les pieds à `y + 98 × échelle` ; fiston à `y + 76 × échelle`.
+   - **Papa se dessine toujours avec `papa()`**, jamais en recopiant son dessin : il porte des Converse et ses jambes vont de y = 75 à 98. Dans son repère, la tête est vers (0, 13), les épaules vers y = 35, et la main « cote » vers (±43, 58). Un accessoire qu'il porte (bonnet, sac, bâton…) se place d'après ces repères.
    - **Le sanglier** regarde à gauche, pieds en `y` : `g(sanglier(), x, y_sol, 3.2)`. Avec `sx=-3.2`, il regarde à droite.
    - **Les poses** : bras de papa `bas`, `cote`, `haut`, `coucou`, `pointe`, `tasse`, `tel`, `lampe`, `facepalm` ; yeux `ouverts`, `fermes`, `grands`, `fatigues` ; bouche `sourire`, `O`, `grimace`, `plat`, `parle` ; sourcils `normal`, `hauts`, `fronces`, `inquiets` ; chapeau `nuit` ou `noel` ; `pull='url(#pyj)'` pour le pyjama. Fiston : `bas`, `coucou`, `haut`, `clap`, `cote` ; yeux `ouverts`, `fermes`, `etoiles`, `grands` ; bouche `sourire`, `ouverte`, `cri`, `plate`.
    - **Les bulles** : `bulle(x, y, largeur, ['ligne 1', 'ligne 2'], queue=(qx, qy))`. Largeur ≈ 8,5 × la plus longue ligne + 24. Écrire `&amp;` pour « & ». Sont aussi disponibles `recitatif`, `onomatopee`, `ecran`, `bulle_pensee` et `marque`.

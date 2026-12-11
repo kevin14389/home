@@ -14,8 +14,8 @@ def cases():
     dos, bretelles = sac_a_dos()
     bon_papa = bonnet_laine()
     bon_fiston = bonnet_laine('#4FA3E0', 16.5, 3, 22)
-    gouttes = ('<path d="M25 9 Q29 15 25 17.5 Q21 15 25 9 Z" fill="#85B7EB"/>'
-               '<path d="M-24 13 Q-21 18 -24 20 Q-27 18 -24 13 Z" fill="#85B7EB"/>')
+    gouttes = ('<g transform="translate(0,-5)">' + '<path d="M25 9 Q29 15 25 17.5 Q21 15 25 9 Z" fill="#85B7EB"/>'
+               '<path d="M-24 13 Q-21 18 -24 20 Q-27 18 -24 13 Z" fill="#85B7EB"/>') + '</g>'
 
     c1 = (ext_neige(colline=True)
           + g(dos + papa(bras_d='pointe', bras_g='cote', bouche='parle') + bretelles + bon_papa, 110, 200, 1.5)

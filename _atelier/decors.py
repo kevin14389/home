@@ -169,7 +169,7 @@ def sommet_neige():
             '<path d="M0 350 C100 325 300 325 400 350 L400 400 L0 400 Z" fill="#FFFFFF" stroke="#C9D6E3" stroke-width="2"/>')
 
 
-def bonnet_laine(couleur='#D85A30', l=18.5, y=4, haut=27):
+def bonnet_laine(couleur='#D85A30', l=18.5, y=-1, haut=27):
     """Bonnet de laine à pompon, dans le repère d'un personnage, à ajouter après lui :
     g(papa(...) + bonnet_laine(), x, y, s) ; pour fiston : bonnet_laine(c, 16.5, 3, 22)."""
     return (f'<path d="M{-l} {y} C{-l} {y - haut} {l} {y - haut} {l} {y} Z" fill="{couleur}"/>'
@@ -183,14 +183,14 @@ def bonnet_laine(couleur='#D85A30', l=18.5, y=4, haut=27):
 def sac_a_dos(couleur='#3B6D11'):
     """Sac à dos de papa, dans son repère. Renvoie (dos, bretelles) :
     g(dos + papa(...) + bretelles, x, y, s)."""
-    dos = f'<rect x="-27" y="35" width="54" height="46" rx="11" fill="{couleur}"/>'
-    bretelles = '<path d="M-11 41 L-13 72 M11 41 L13 72" stroke="#27500A" stroke-width="4" stroke-linecap="round"/>'
+    dos = f'<rect x="-27" y="30" width="54" height="46" rx="11" fill="{couleur}"/>'
+    bretelles = '<path d="M-11 36 L-13 67 M11 36 L13 67" stroke="#27500A" stroke-width="4" stroke-linecap="round"/>'
     return dos, bretelles
 
 
 def baton_marche():
     """Bâton de marche tenu dans la main droite de papa (bras_d='cote'), dans son repère, à dessiner avant lui."""
-    return '<path d="M40 48 L50 99" stroke="#8A5A2B" stroke-width="3.2" stroke-linecap="round"/>'
+    return '<path d="M40 43 L50 99" stroke="#8A5A2B" stroke-width="3.2" stroke-linecap="round"/>'
 
 
 def drapeau(x, y, h=90, couleur='#E8473F', embleme=None, s=1):
