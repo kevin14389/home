@@ -255,18 +255,18 @@ def voiture(x, y, s=1, charge=False):
          '<ellipse cx="50" cy="5" rx="50" ry="1.8" fill="#000" opacity=".18"/>'
          '<g transform="translate(0,1.2) scale(1,.92) translate(0,-1.2)">'
          # silhouette : bouclier arrière, hayon bien incliné, toit qui plonge vers l'aileron, pare-brise couché, long capot
-         '<path d="M2 1.2 L0.8 0 Q0.1 -1.8 0.15 -4 L0.4 -10.6 L1.4 -13.2 L2.6 -16.6 L5.6 -24 L7.6 -24.6 '
-         'Q30 -25.9 44 -25.6 Q49 -25.4 51.2 -24.8 L64.5 -16 Q78 -14.5 88 -13.2 Q96 -12.3 98.4 -10.9 Q100 -9.5 100 -7.3 '
+         '<path d="M2 1.2 L0.8 0 Q0.1 -1.8 0.15 -4 L0.4 -10.6 L1.3 -13.2 L2.4 -16.4 L9.4 -23.2 L11.6 -23.8 '
+         'Q30 -25.7 44 -25.6 Q49 -25.4 51.2 -24.8 L64.5 -16 Q78 -14.5 88 -13.2 Q96 -12.3 98.4 -10.9 Q100 -9.5 100 -7.3 '
          'L99.6 -1.6 Q99.2 0.9 96.4 1.2 Z" fill="url(#caisse330e)"/>'
          '<path d="M6 -14.4 Q50 -13.4 96.5 -12" stroke="#DADDE0" stroke-width=".6" fill="none"/>'
          '<path d="M30 -6.8 Q52 -5.4 72 -4" stroke="#8E9397" stroke-width=".5" fill="none"/>'
          # aileron, barres de toit fines, antenne requin
-         '<path d="M5 -23.9 L9.6 -24.9 L9.8 -24.2 L5.7 -23.3 Z" fill="#2C2C2A"/>'
-         '<path d="M14.5 -25.7 L47.5 -26.1" stroke="#3A3A3A" stroke-width=".6" stroke-linecap="round"/>'
-         '<path d="M10.4 -24.8 Q11.7 -26.8 13.8 -25 Z" fill="#2C2C2A"/>'
+         '<path d="M8.4 -22.8 L12.8 -24 L13 -23.3 L9.2 -22.2 Z" fill="#2C2C2A"/>'
+         '<path d="M18 -25.3 L47.5 -26.1" stroke="#3A3A3A" stroke-width=".6" stroke-linecap="round"/>'
+         '<path d="M14 -24.3 Q15.3 -26.3 17.4 -24.5 Z" fill="#2C2C2A"/>'
          # vitres sous cadre noir brillant (Shadow Line) : ligne de toit qui descend, custode effilée vers l'arrière
-         '<path d="M11.6 -17.4 L15.6 -22.6 Q16.6 -23.4 18.2 -23.5 L48.6 -24 Q50.4 -23.9 51.6 -23.2 L63 -15.6 Z" fill="#232323"/>'
-         '<path d="M13.7 -17.9 L16.5 -21.8 Q17.3 -22.6 18.6 -22.6 L23.2 -22.7 L22.9 -18.1 Z" fill="#33404B"/>'
+         '<path d="M13.2 -17.3 L18.8 -22.2 Q19.8 -22.9 21.2 -23 L48.6 -24 Q50.4 -23.9 51.6 -23.2 L63 -15.6 Z" fill="#232323"/>'
+         '<path d="M15.6 -17.8 L19.6 -21.4 Q20.3 -22.1 21.4 -22.1 L23.6 -22.2 L23.3 -18 Z" fill="#33404B"/>'
          '<path d="M25.2 -22.8 L37.9 -23 L37.9 -17.2 L25 -17.6 Z" fill="#33404B"/>'
          '<path d="M40.1 -23.1 L48.6 -23.2 Q50 -23.1 50.9 -22.4 L60.4 -16.1 L40.1 -16.7 Z" fill="#33404B"/>'
          '<path d="M44.8 -22.6 L41.9 -17.8 L43.7 -17.8 L47.1 -22.6 Z M28.6 -22.4 L26.4 -18.6 L27.8 -18.6 L30.4 -22.4 Z" fill="#5A6B78" opacity=".55"/>'
@@ -277,7 +277,7 @@ def voiture(x, y, s=1, charge=False):
          # bas de caisse
          '<path d="M29.8 1.2 L74.2 1.2 L74.2 -.6 L29.8 -.4 Z" fill="#8E9397"/>'
          # feu arrière en lame, diffuseur, catadioptre, sortie d'échappement
-         '<path d="M0.5 -15.3 L9.6 -14.8 Q10.2 -14.2 9.4 -13.6 L0.4 -13.2 Z" fill="#B3261E"/><path d="M1 -14.6 L9 -14.2" stroke="#E8473F" stroke-width=".55"/>'
+         '<path d="M0.8 -15.4 L10.4 -14.8 Q11 -14.2 10.2 -13.6 L0.5 -13.2 Z" fill="#B3261E"/><path d="M1.3 -14.7 L9.8 -14.2" stroke="#E8473F" stroke-width=".55"/>'
          '<path d="M0.2 -3.6 L8.8 -3.3 L9.2 1.2 L2 1.2 L0.8 0 Q0.1 -1.8 0.15 -3.6 Z" fill="#2C2C2A"/>'
          '<rect x="7.6" y="-2.9" width=".7" height="2.4" fill="#C0392B"/><ellipse cx="4.4" cy=".3" rx="1.8" ry=".8" fill="#111"/>'
          # phare, bord de calandre, prises d'air avant
