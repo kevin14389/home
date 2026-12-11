@@ -11,7 +11,7 @@ TEXTES = [
 
 
 def cases():
-    decor = mur_maison() + cable() + voiture(150, 372, 1.55)
+    decor = mur_maison() + cable() + voiture(150, 372, 1.55, charge=True)
     c1 = (ext_jour() + soleil(330, 72) + decor
           + g(papa(bras_d='tel', bras_g='cote', bouche='sourire'), 75, 250, 1.45)
           + bulle(12, 20, 270, ['Plein soleil : la voiture se', 'recharge au surplus. Gratuit !'], (92, 232)))
