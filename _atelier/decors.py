@@ -103,7 +103,7 @@ def mur_maison(x=318):
 
 def cable():
     # Arrive sur la trappe de recharge de voiture(150, 372, 1.55)
-    return '<path d="M347 268 C352 328 316 346 286 354.3" stroke="#2C2C2A" stroke-width="3" fill="none"/>'
+    return '<path d="M347 268 C352 332 316 350 286 357.2" stroke="#2C2C2A" stroke-width="3" fill="none"/>'
 
 
 def bulle_pensee(cx, cy, rx, ry, vers):

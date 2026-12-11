@@ -234,53 +234,60 @@ def note(x, y, s=1, couleur='#F5C542'):
 
 def voiture(x, y, s=1, charge=False):
     """La BMW de papa (330e Touring gris argent) vue de côté, tournée vers la droite : on voit son flanc gauche,
-    avec la trappe de recharge sur l'aile avant. Sol à y=+5, roues de rayon 7,2 centrées à y=-2,2, toit vers y=-27, trappe de recharge vers (88, -11.4).
+    avec la trappe de recharge sur l'aile avant. Longueur 100 (4,71 m), sol à y=+5, roues de rayon 7,5
+    centrées à y=-2,5 (x=21,6 et 82,2), toit vers y=-23,5, trappe de recharge vers (87.8, -9.6).
     charge=True allume le voyant vert de la trappe. La plaque n'est jamais visible de profil."""
     import math
+    cy = -2.5
     def roue(cx):
-        r = (f'<circle cx="{cx}" cy="-2.2" r="7.2" fill="#1A1A18"/><circle cx="{cx}" cy="-2.2" r="5.2" fill="#2C2C2A" stroke="#9DA2A6" stroke-width=".5"/>')
+        r = (f'<circle cx="{cx}" cy="{cy}" r="7.5" fill="#1A1A18"/><circle cx="{cx}" cy="{cy}" r="5.7" fill="#2C2C2A" stroke="#A9ADB1" stroke-width=".5"/>')
         for n in range(5):  # jante à 5 doubles branches bicolores
             a = n * 2 * math.pi / 5 - math.pi / 2
-            for d in (-.16, .16):
-                r += f'<path d="M{cx + 1.2 * math.cos(a + d):.2f} {-2.2 + 1.2 * math.sin(a + d):.2f} L{cx + 4.8 * math.cos(a + d * .55):.2f} {-2.2 + 4.8 * math.sin(a + d * .55):.2f}" stroke="#D3D7DB" stroke-width=".9" stroke-linecap="round"/>'
-        return r + f'<circle cx="{cx}" cy="-2.2" r="1.3" fill="#6B6F73"/>'
-    c = ('<ellipse cx="50" cy="5" rx="50" ry="2" fill="#000" opacity=".18"/>'
-         # caisse : long capot, toit qui descend doucement vers l'arrière, hayon incliné, bouclier arrière massif
-         '<path d="M1.2 1.4 L0.6 -4 L0.8 -9.4 L1.6 -11.6 L3 -17.4 L5 -22.8 L5.4 -24.3 L7.6 -25.4 Q28 -26.6 45 -26.7 Q50 -26.6 52.4 -26 '
-         'L64.6 -16.8 Q80 -15.2 93 -13.6 Q98 -12.8 99.3 -10.8 L100 -8 L99.6 -3 Q99.4 0.9 97 1.2 Z" fill="#B3B7BA"/>'
-         '<path d="M3.2 -17.2 L64.6 -16.8 Q80 -15.2 93 -13.6 L95 -11.6 Q40 -13.6 5 -14.6 Z" fill="#C2C6C9"/>'
-         '<path d="M1.2 1.4 L0.6 -4 L0.8 -7.6 L99.9 -6.4 L99.6 -3 Q99.4 0.9 97 1.2 Z" fill="#A6AAAD"/>'
-         # aileron de toit, barres de toit noires, antenne
-         '<path d="M4.6 -24.4 L9 -25.7 L9.4 -24.7 L5.4 -23.6 Z" fill="#2C2C2A"/>'
-         '<path d="M14 -26.9 L50 -27.4" stroke="#2C2C2A" stroke-width="1.2" stroke-linecap="round"/>'
-         '<path d="M10.6 -25.8 Q11.6 -27.9 13.6 -26 Z" fill="#2C2C2A"/>'
-         # vitres sous cadre noir (Shadow Line), vitre de custode effilée vers l'arrière
-         '<path d="M11.2 -17.4 L14.6 -23.6 Q15.8 -24.7 17.8 -24.7 L48.8 -24.7 Q51.4 -24.5 53.4 -22.9 L62.8 -16.6 Z" fill="#232323"/>'
-         '<path d="M13.4 -18 L15.6 -22.9 Q16.4 -23.8 17.8 -23.8 L21.6 -23.8 L21.2 -18.2 Z" fill="#33404B"/>'
-         '<path d="M23.4 -23.8 L34.6 -23.8 L34.6 -17.7 L23 -17.9 Z" fill="#33404B"/>'
-         '<path d="M37.2 -23.8 L48.6 -23.8 Q51 -23.6 52.8 -22.2 L60.2 -16.9 L37.2 -17.4 Z" fill="#33404B"/>'
-         '<path d="M42 -23.2 L39.4 -19.4 L41.2 -19.4 L44.4 -23.2 Z" fill="#5A6B78" opacity=".6"/>'
-         # lignes de caisse, découpes des portes, poignées affleurantes
-         '<path d="M5 -14.6 Q40 -13.6 95 -11.6" stroke="#D3D6D9" stroke-width=".7" fill="none"/>'
-         '<path d="M30 -9 Q52 -8.2 74 -7.3" stroke="#8C9195" stroke-width=".6" fill="none"/>'
-         '<path d="M62.8 -16.6 Q63.6 -9 63.4 -1.2 M37.2 -17.4 L36.4 -1.2 M23.6 -17.9 Q25.4 -10 29.4 -1.2" stroke="#8C9195" stroke-width=".45" fill="none"/>'
-         '<rect x="44.6" y="-13.2" width="3.8" height=".9" rx=".45" fill="#8C9195"/><rect x="26.8" y="-13.6" width="3.8" height=".9" rx=".45" fill="#8C9195"/>'
-         '<path d="M59.4 -16.9 L63.4 -19.8 Q65.4 -19 64.2 -16.3 Z" fill="#9DA2A6"/><path d="M59.4 -16.9 L64.2 -16.3" stroke="#2C2C2A" stroke-width=".6"/>'
-         # bas de caisse plus sombre
-         '<path d="M24.5 0.8 L73.5 0.8 L73.5 -1.4 L24.5 -1.2 Z" fill="#8C9195"/>'
-         # feu arrière en L, diffuseur noir et catadioptre
-         '<path d="M0.9 -15.2 L8.8 -14.8 L9.4 -12.8 L0.9 -12.6 Z" fill="#B3261E"/><path d="M1.4 -14.4 L8.4 -14.1" stroke="#E8473F" stroke-width=".6"/>'
-         '<path d="M0.7 -4.3 L9.2 -3.9 L9.8 1.2 L1.2 1.4 Z" fill="#2C2C2A"/><rect x="8.1" y="-3.5" width=".7" height="2.8" fill="#C0392B"/>'
+            for d in (-.17, .17):
+                r += (f'<path d="M{cx + 1.3 * math.cos(a + d):.2f} {cy + 1.3 * math.sin(a + d):.2f} '
+                      f'L{cx + 5.3 * math.cos(a + d * .5):.2f} {cy + 5.3 * math.sin(a + d * .5):.2f}" stroke="#D3D7DB" stroke-width="1" stroke-linecap="round"/>')
+        return r + f'<circle cx="{cx}" cy="{cy}" r="1.4" fill="#6B6F73"/>'
+    # passage de roue : seulement au-dessus du bas de caisse (y=1,2), à peine plus large que le pneu
+    passage = lambda cx: f'<path d="M{cx - 7.32:.2f} 1.2 A8.2 8.2 0 1 1 {cx + 7.32:.2f} 1.2 Z" fill="#1F2124"/>'
+    c = ('<defs><linearGradient id="caisse330e" x1="0" y1="0" x2="0" y2="1">'
+         '<stop offset="0" stop-color="#B9BDC0"/><stop offset=".45" stop-color="#C9CDD0"/><stop offset=".62" stop-color="#B4B8BB"/><stop offset="1" stop-color="#9DA1A5"/>'
+         '</linearGradient></defs>'
+         '<ellipse cx="50" cy="5" rx="50" ry="1.8" fill="#000" opacity=".18"/>'
+         '<g transform="translate(0,1.2) scale(1,.92) translate(0,-1.2)">'
+         # silhouette : bouclier arrière, hayon bien incliné, toit qui plonge vers l'aileron, pare-brise couché, long capot
+         '<path d="M2 1.2 L0.8 0 Q0.1 -1.8 0.15 -4 L0.4 -10.6 L1.4 -13.2 L2.6 -16.6 L5.6 -24 L7.6 -24.6 '
+         'Q30 -25.9 44 -25.6 Q49 -25.4 51.2 -24.8 L64.5 -16 Q78 -14.5 88 -13.2 Q96 -12.3 98.4 -10.9 Q100 -9.5 100 -7.3 '
+         'L99.6 -1.6 Q99.2 0.9 96.4 1.2 Z" fill="url(#caisse330e)"/>'
+         '<path d="M6 -14.4 Q50 -13.4 96.5 -12" stroke="#DADDE0" stroke-width=".6" fill="none"/>'
+         '<path d="M30 -6.8 Q52 -5.4 72 -4" stroke="#8E9397" stroke-width=".5" fill="none"/>'
+         # aileron, barres de toit fines, antenne requin
+         '<path d="M5 -23.9 L9.6 -24.9 L9.8 -24.2 L5.7 -23.3 Z" fill="#2C2C2A"/>'
+         '<path d="M14.5 -25.7 L47.5 -26.1" stroke="#3A3A3A" stroke-width=".6" stroke-linecap="round"/>'
+         '<path d="M10.4 -24.8 Q11.7 -26.8 13.8 -25 Z" fill="#2C2C2A"/>'
+         # vitres sous cadre noir brillant (Shadow Line) : ligne de toit qui descend, custode effilée vers l'arrière
+         '<path d="M11.6 -17.4 L15.6 -22.6 Q16.6 -23.4 18.2 -23.5 L48.6 -24 Q50.4 -23.9 51.6 -23.2 L63 -15.6 Z" fill="#232323"/>'
+         '<path d="M13.7 -17.9 L16.5 -21.8 Q17.3 -22.6 18.6 -22.6 L23.2 -22.7 L22.9 -18.1 Z" fill="#33404B"/>'
+         '<path d="M25.2 -22.8 L37.9 -23 L37.9 -17.2 L25 -17.6 Z" fill="#33404B"/>'
+         '<path d="M40.1 -23.1 L48.6 -23.2 Q50 -23.1 50.9 -22.4 L60.4 -16.1 L40.1 -16.7 Z" fill="#33404B"/>'
+         '<path d="M44.8 -22.6 L41.9 -17.8 L43.7 -17.8 L47.1 -22.6 Z M28.6 -22.4 L26.4 -18.6 L27.8 -18.6 L30.4 -22.4 Z" fill="#5A6B78" opacity=".55"/>'
+         # portes, poignées affleurantes, rétroviseur
+         '<path d="M63 -15.6 Q63.8 -8 63.4 1 M39 -16.9 L38.4 1 M24.1 -17.9 Q26 -9 29.8 1" stroke="#8E9397" stroke-width=".45" fill="none"/>'
+         '<rect x="46" y="-13.6" width="3.8" height=".9" rx=".45" fill="#8E9397"/><rect x="29" y="-14" width="3.8" height=".9" rx=".45" fill="#8E9397"/>'
+         '<path d="M59.8 -16 L63.4 -18.9 Q65.4 -18.2 64.4 -15.5 Z" fill="#B3B7BA"/><path d="M59.8 -16 L64.4 -15.5" stroke="#2C2C2A" stroke-width=".6"/>'
+         # bas de caisse
+         '<path d="M29.8 1.2 L74.2 1.2 L74.2 -.6 L29.8 -.4 Z" fill="#8E9397"/>'
+         # feu arrière en lame, diffuseur, catadioptre, sortie d'échappement
+         '<path d="M0.5 -15.3 L9.6 -14.8 Q10.2 -14.2 9.4 -13.6 L0.4 -13.2 Z" fill="#B3261E"/><path d="M1 -14.6 L9 -14.2" stroke="#E8473F" stroke-width=".55"/>'
+         '<path d="M0.2 -3.6 L8.8 -3.3 L9.2 1.2 L2 1.2 L0.8 0 Q0.1 -1.8 0.15 -3.6 Z" fill="#2C2C2A"/>'
+         '<rect x="7.6" y="-2.9" width=".7" height="2.4" fill="#C0392B"/><ellipse cx="4.4" cy=".3" rx="1.8" ry=".8" fill="#111"/>'
          # phare, bord de calandre, prises d'air avant
-         '<path d="M92.6 -12.8 L99 -11.8 L99.6 -10.2 L94 -10.8 Z" fill="#DDE3E7"/><path d="M93.2 -12.3 L98.6 -11.5" stroke="#FFFFFF" stroke-width=".5"/>'
-         '<rect x="98.2" y="-9.9" width="1.9" height="2.8" rx=".6" fill="#2C2C2A" stroke="#DADDE0" stroke-width=".4"/>'
-         '<path d="M90.4 -5 L99.6 -5 L99.2 -1.2 L89.8 -1.2 Z M93 -8.6 L96.4 -8.4 L96 -5.6 L92.6 -5.8 Z" fill="#3A3F44"/>'
+         '<path d="M91.6 -12 L98.6 -11 Q99.4 -10.4 99.2 -9.5 L93.4 -10.1 Z" fill="#DDE3E7"/><path d="M92.4 -11.5 L98.2 -10.7" stroke="#FFFFFF" stroke-width=".5"/>'
+         '<rect x="98.5" y="-8.8" width="1.6" height="2.8" rx=".6" fill="#2C2C2A" stroke="#DADDE0" stroke-width=".4"/>'
+         '<path d="M89.8 -4.2 L99.7 -4.2 L99.4 -1.4 L89.4 -1.4 Z M92.6 -8.3 L96.2 -8.1 L95.8 -5.1 L92.2 -5.3 Z" fill="#3A3F44"/>'
          # trappe de recharge sur l'aile avant gauche (hybride rechargeable)
-         '<rect x="86" y="-12.9" width="3.6" height="3" rx=".8" fill="#A6AAAD" stroke="#8C9195" stroke-width=".4"/>'
-         + ('<circle cx="87.8" cy="-11.4" r="1" fill="#5CC98A"/><circle cx="87.8" cy="-11.4" r="2.4" fill="#5CC98A" opacity=".3"/>' if charge else '')
-         # passages de roue, puis les roues
-         + '<circle cx="21" cy="-2.2" r="8.8" fill="#2E3134"/><circle cx="81" cy="-2.2" r="8.8" fill="#2E3134"/>'
-         + roue(21) + roue(81))
+         '<rect x="86" y="-12" width="3.6" height="3" rx=".8" fill="#B9BDC0" stroke="#8E9397" stroke-width=".4"/>'
+         + ('<circle cx="87.8" cy="-10.5" r="1" fill="#5CC98A"/><circle cx="87.8" cy="-10.5" r="2.4" fill="#5CC98A" opacity=".3"/>' if charge else '')
+         + '</g>' + passage(21.6) + passage(82.2) + roue(21.6) + roue(82.2))
     return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
 
 
