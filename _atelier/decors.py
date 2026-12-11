@@ -128,3 +128,107 @@ def etincelles(pts, couleur='#F5C542'):
 
 def marque(x, y, texte, couleur='#E8473F', taille=30):
     return onomatopee(x, y, texte, taille, couleur, 0)
+
+
+# ------------------------------------------------------------ Hiver et montagne (ajoutés le 2026-12-11)
+def pin_neige(x, y, s, couleur='#3B6D11'):
+    """Sapin avec un peu de neige sur les branches."""
+    return (pin(x, y, s, couleur) + f'<g transform="translate({x},{y}) scale({s})" fill="#FFFFFF">'
+            '<path d="M0 -33 L3.6 -23 L-3.6 -23 Z"/><path d="M-2.5 -13 L2.5 -13 L5 -6 L-5 -6 Z" opacity=".85"/></g>')
+
+
+def ext_neige(colline=False):
+    """Paysage d'Ardenne sous la neige, de jour. colline=True ajoute une colline au fond à droite."""
+    s = '<rect width="400" height="400" fill="#D4E4F2"/>'
+    if colline:
+        s += ('<path d="M170 330 C225 250 290 128 335 128 C368 128 388 168 400 182 L400 400 L170 400 Z" fill="#F4F8FB" stroke="#AFC2D2" stroke-width="2"/>'
+              + pin_neige(335, 130, .75) + pin_neige(318, 158, .6) + pin_neige(356, 156, .6))
+    s += ('<path d="M0 238 C90 214 200 226 290 236 C340 241 375 230 400 228 L400 400 L0 400 Z" fill="#C3D3E0"/>'
+          + pin(30, 232, .7, '#7FA0B8') + pin(52, 228, .6, '#7FA0B8') + pin(378, 229, .6, '#7FA0B8') +
+          '<path d="M0 292 C110 272 240 284 400 268 L400 400 L0 400 Z" fill="#E3ECF3"/>'
+          + pin_neige(18, 292, 1.1) + pin_neige(44, 288, 1) +
+          '<path d="M0 352 C120 338 260 346 400 334 L400 400 L0 400 Z" fill="#FFFFFF" stroke="#C9D6E3" stroke-width="2"/>')
+    return s
+
+
+def pente_neige():
+    """Pente enneigée qui monte vers la droite (sol : de y≈392 à gauche à y≈250 à droite)."""
+    return ('<rect width="400" height="400" fill="#D4E4F2"/>'
+            '<path d="M0 250 C90 228 200 238 290 244 C340 248 375 238 400 236 L400 400 L0 400 Z" fill="#C3D3E0"/>'
+            + pin(300, 246, .6, '#7FA0B8') + pin(320, 244, .5, '#7FA0B8') +
+            '<path d="M0 318 C110 300 240 310 400 296 L400 400 L0 400 Z" fill="#E3ECF3"/>'
+            '<path d="M0 400 L0 392 C120 366 260 306 400 250 L400 400 Z" fill="#FFFFFF" stroke="#C9D6E3" stroke-width="2"/>')
+
+
+def sommet_neige():
+    """Sommet enneigé, brouillard dans les vallées (sol : y≈331 au centre, y≈345 aux bords)."""
+    return ('<rect width="400" height="400" fill="#D4E4F2"/>'
+            '<path d="M0 296 C80 282 160 294 240 286 C300 280 360 290 400 284 L400 400 L0 400 Z" fill="#B7C9D8"/>'
+            + pin(60, 292, .45, '#7FA0B8') + pin(74, 291, .38, '#7FA0B8') + pin(300, 284, .45, '#7FA0B8') +
+            '<path d="M0 300 C100 290 200 306 300 296 C350 292 380 298 400 296 L400 322 L0 322 Z" fill="#FFFFFF" opacity=".75"/>'
+            '<path d="M0 350 C100 325 300 325 400 350 L400 400 L0 400 Z" fill="#FFFFFF" stroke="#C9D6E3" stroke-width="2"/>')
+
+
+def bonnet_laine(couleur='#D85A30', l=18.5, y=4, haut=27):
+    """Bonnet de laine à pompon, dans le repère d'un personnage, à ajouter après lui :
+    g(papa(...) + bonnet_laine(), x, y, s) ; pour fiston : bonnet_laine(c, 16.5, 3, 22)."""
+    return (f'<path d="M{-l} {y} C{-l} {y - haut} {l} {y - haut} {l} {y} Z" fill="{couleur}"/>'
+            f'<path d="M{-l * .5:.1f} {y - 2} L{-l * .45:.1f} {y - haut * .55:.1f} M0 {y - 2} L0 {y - haut * .7:.1f} M{l * .5:.1f} {y - 2} L{l * .45:.1f} {y - haut * .55:.1f}" '
+            'stroke="#000" stroke-opacity=".14" stroke-width="1.4" stroke-linecap="round"/>'
+            f'<rect x="{-l - 1.5}" y="{y - 2}" width="{2 * l + 3}" height="7" rx="3.5" fill="{couleur}"/>'
+            f'<rect x="{-l - 1.5}" y="{y - 2}" width="{2 * l + 3}" height="7" rx="3.5" fill="#000" opacity=".12"/>'
+            f'<circle cx="0" cy="{y - haut * .75 - 2:.1f}" r="4.6" fill="#F7F5EF"/>')
+
+
+def sac_a_dos(couleur='#3B6D11'):
+    """Sac à dos de papa, dans son repère. Renvoie (dos, bretelles) :
+    g(dos + papa(...) + bretelles, x, y, s)."""
+    dos = f'<rect x="-27" y="35" width="54" height="46" rx="11" fill="{couleur}"/>'
+    bretelles = '<path d="M-11 41 L-13 72 M11 41 L13 72" stroke="#27500A" stroke-width="4" stroke-linecap="round"/>'
+    return dos, bretelles
+
+
+def baton_marche():
+    """Bâton de marche tenu dans la main droite de papa (bras_d='cote'), dans son repère, à dessiner avant lui."""
+    return '<path d="M40 48 L50 99" stroke="#8A5A2B" stroke-width="3.2" stroke-linecap="round"/>'
+
+
+def drapeau(x, y, h=90, couleur='#E8473F', embleme=None, s=1):
+    """Drapeau planté : pied du mât en (x, y). embleme : None, 'soleil' ou 'gland'."""
+    w, fh, t = 56 * s, 36 * s, y - h
+    d = (f'<line x1="{x}" y1="{y}" x2="{x}" y2="{t}" stroke="#6B4423" stroke-width="{3 * s:.1f}" stroke-linecap="round"/>'
+         f'<path d="M{x} {t + 2 * s:.1f} Q{x + w * .5:.1f} {t - 5 * s:.1f} {x + w:.1f} {t + 2 * s:.1f} L{x + w:.1f} {t + 2 * s + fh:.1f} '
+         f'Q{x + w * .5:.1f} {t - 5 * s + fh:.1f} {x} {t + 2 * s + fh:.1f} Z" fill="{couleur}" stroke="#2C2C2A" stroke-width="{1.5 * s:.1f}" stroke-linejoin="round"/>'
+         f'<circle cx="{x}" cy="{t}" r="{3.2 * s:.1f}" fill="#F5C542"/>')
+    cx, cy = x + w * .5, t + 2 * s + fh * .5 - 1.5 * s
+    if embleme == 'soleil':
+        d += f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{8 * s:.1f}" fill="#FAC775"/>'
+        d += ''.join(f'<path d="M{cx + dx * 11 * s:.1f} {cy + dy * 11 * s:.1f} L{cx + dx * 15 * s:.1f} {cy + dy * 15 * s:.1f}" stroke="#FAC775" stroke-width="{2.2 * s:.1f}" stroke-linecap="round"/>'
+                     for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1), (.7, .7), (-.7, .7), (.7, -.7), (-.7, -.7)])
+    elif embleme == 'gland':
+        d += (f'<ellipse cx="{cx:.1f}" cy="{cy + 3 * s:.1f}" rx="{6.5 * s:.1f}" ry="{8.5 * s:.1f}" fill="#B5762A"/>'
+              f'<path d="M{cx - 8 * s:.1f} {cy - 1 * s:.1f} Q{cx:.1f} {cy - 11 * s:.1f} {cx + 8 * s:.1f} {cy - 1 * s:.1f} Z" fill="#633806"/>'
+              f'<path d="M{cx:.1f} {cy - 6 * s:.1f} L{cx + 1.5 * s:.1f} {cy - 11 * s:.1f}" stroke="#633806" stroke-width="{2 * s:.1f}" stroke-linecap="round"/>')
+    return d
+
+
+def bonhomme_neige(x, y, s=1, echarpe='#E8473F'):
+    """Bonhomme de neige, pied en (x, y), environ 90 × s de haut."""
+    c = ('<g stroke="#6B4423" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M-14 -54 L-32 -66 M-25 -60 L-30 -52"/><path d="M14 -54 L32 -68 M25 -63 L31 -72"/></g>'
+         '<g fill="#FFFFFF" stroke="#B9CAD8" stroke-width="1.6"><circle cx="0" cy="-22" r="22"/><circle cx="0" cy="-54" r="16"/><circle cx="0" cy="-78" r="12"/></g>'
+         f'<path d="M-12 -68 Q0 -63 12 -68 L12 -63 Q0 -58 -12 -63 Z" fill="{echarpe}"/><path d="M6 -64 L9 -50 L14 -51 L11 -64 Z" fill="{echarpe}"/>'
+         '<circle cx="-4" cy="-81" r="1.7" fill="#2C2C2A"/><circle cx="4" cy="-81" r="1.7" fill="#2C2C2A"/>'
+         '<path d="M-1 -77 L-12 -75 L-1 -74 Z" fill="#E8873A"/>'
+         '<circle cx="0" cy="-54" r="1.8" fill="#2C2C2A"/><circle cx="0" cy="-46" r="1.8" fill="#2C2C2A"/><circle cx="0" cy="-30" r="2" fill="#2C2C2A"/>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def panneau(x, y, lignes, w=78):
+    """Petit panneau de bois planté : pied du poteau en (x, y)."""
+    h = 14 + 15 * len(lignes)
+    s = (f'<rect x="{x - 3}" y="{y - h - 34}" width="6" height="{h + 34}" fill="#6B4423"/>'
+         f'<rect x="{x - w / 2}" y="{y - h - 40}" width="{w}" height="{h}" rx="4" fill="#B98A5A" stroke="#6B4423" stroke-width="2"/>')
+    for i, l in enumerate(lignes):
+        s += (f'<text x="{x}" y="{y - h - 40 + 20 + 15 * i}" text-anchor="middle" font-family="{POLICE_BULLE}" font-size="12.5" '
+              f'font-weight="800" fill="#3A2412">{l}</text>')
+    return s
