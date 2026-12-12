@@ -233,3 +233,103 @@ def panneau(x, y, lignes, w=78):
         s += (f'<text x="{x}" y="{y - h - 40 + 20 + 15 * i}" text-anchor="middle" font-family="{POLICE_BULLE}" font-size="12.5" '
               f'font-weight="800" fill="#3A2412">{l}</text>')
     return s
+
+
+# ------------------------------------------------------------ Cuisine et pain d'épices (ajoutés le 2026-12-12)
+def cuisine(fenetre=(250, 54), neige=True):
+    """Cuisine de la maison : mur crème, plinthe, parquet à partir de y=340 (pieds vers y=372).
+    fenetre=(x, y) : coin haut gauche du vitrage (110 × 90), ou None. neige=True : Ardenne enneigée dehors."""
+    s = ('<rect width="400" height="400" fill="#F6E7D8"/>'
+         '<rect y="334" width="400" height="8" fill="#E2CDB4"/><rect y="340" width="400" height="60" fill="#B98A5A"/>'
+         + ''.join(f'<path d="M0 {352 + i * 14} L400 {352 + i * 14}" stroke="#A0743F" stroke-width="1.5"/>' for i in range(4)))
+    if fenetre:
+        x, y = fenetre
+        ciel, sol = ('#D4E4F2', '#F4F8FB') if neige else ('#E6F1FB', '#97C459')
+        s += (f'<rect x="{x - 7}" y="{y - 7}" width="124" height="104" rx="4" fill="#8A5A2B"/>'
+              f'<rect x="{x}" y="{y}" width="110" height="90" fill="{ciel}"/>'
+              f'<path d="M{x} {y + 58} C{x + 30} {y + 48} {x + 70} {y + 54} {x + 110} {y + 46} L{x + 110} {y + 90} L{x} {y + 90} Z" fill="{sol}"/>')
+        s += (pin_neige(x + 20, y + 58, .55) + pin_neige(x + 86, y + 52, .5)) if neige else (pin(x + 20, y + 58, .55, '#3B6D11') + pin(x + 86, y + 52, .5, '#3B6D11'))
+        if neige:
+            s += ''.join(f'<circle cx="{x + dx}" cy="{y + dy}" r="1.6" fill="#fff"/>' for dx, dy in [(12, 12), (40, 22), (66, 9), (95, 26), (28, 38), (78, 40), (52, 52)])
+        s += (f'<path d="M{x + 55} {y} L{x + 55} {y + 90} M{x} {y + 45} L{x + 110} {y + 45}" stroke="#8A5A2B" stroke-width="4"/>'
+              f'<rect x="{x - 11}" y="{y + 90}" width="132" height="8" rx="2" fill="#A0743F"/>')
+    return s
+
+
+def table_cuisine(x0, x1, y=296, sol=372):
+    """Table de cuisine vue de face : plateau de x0 à x1, dessus en y, pieds jusqu'au sol."""
+    return (f'<rect x="{x0 + 12}" y="{y + 10}" width="8" height="{sol - y - 10}" fill="#6B4423"/>'
+            f'<rect x="{x1 - 20}" y="{y + 10}" width="8" height="{sol - y - 10}" fill="#6B4423"/>'
+            f'<rect x="{x0}" y="{y}" width="{x1 - x0}" height="12" rx="2" fill="#A0743F"/>'
+            f'<rect x="{x0}" y="{y + 9}" width="{x1 - x0}" height="3" fill="#8A5A2B"/>')
+
+
+def maison_pain_epices(x, y, s=1, panneaux=6, mangee=False, deco=True):
+    """Notre maison en pain d'épices sur son assiette : base en (x, y), environ 140 × 115 à s=1.
+    Toit avec jusqu'à 6 panneaux solaires en chocolat (panneaux=0 à 6), caméras en bonbons, guirlande.
+    mangee=True : il ne reste que les traces de glaçage des panneaux, et des miettes."""
+    cou = ['#E8473F', '#F5C542', '#4FA3E0', '#5CC98A']
+    c = ('<ellipse cx="0" cy="3" rx="72" ry="8" fill="#F7F5EF" stroke="#C9C6BD" stroke-width="1.5"/>'
+         # cheminée (derrière le toit)
+         '<rect x="22" y="-108" width="13" height="30" fill="#C47A3A" stroke="#8A4B1E" stroke-width="1.5"/>'
+         '<path d="M20 -108 L37 -108" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>'
+         # murs, porte, fenêtres
+         '<rect x="-50" y="-48" width="100" height="48" rx="2" fill="#C47A3A" stroke="#8A4B1E" stroke-width="1.5"/>'
+         '<path d="M-8 0 L-8 -20 Q0 -30 8 -20 L8 0 Z" fill="#8A4B1E" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>'
+         '<circle cx="4" cy="-10" r="1.6" fill="#F5C542"/>')
+    for fx in (-38, 22):
+        c += (f'<rect x="{fx}" y="-38" width="16" height="14" rx="1.5" fill="#F5C542" stroke="#FFFFFF" stroke-width="2"/>'
+              f'<path d="M{fx + 8} -38 L{fx + 8} -24 M{fx} -31 L{fx + 16} -31" stroke="#FFFFFF" stroke-width="1.6"/>')
+    c += ('<path d="M-50 -2' + ''.join(f' Q{-45 + 10 * i} 3 {-40 + 10 * i} -2' for i in range(10)) + '" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+          # toit
+          '<path d="M-62 -46 L62 -46 L46 -90 L-46 -90 Z" fill="#B5692E" stroke="#8A4B1E" stroke-width="1.5" stroke-linejoin="round"/>')
+    places = [(-40 + 28 * i, -84 + 18 * r) for r in range(2) for i in range(3)]
+    for n, (px, py) in enumerate(places):
+        if mangee:
+            c += f'<rect x="{px}" y="{py}" width="24" height="14" rx="1.5" fill="#CB8A52" stroke="#FFFFFF" stroke-width="1.4" stroke-dasharray="3 2"/>'
+        elif n < panneaux:
+            c += (f'<rect x="{px}" y="{py}" width="24" height="14" rx="1.5" fill="#3E2414" stroke="#2A170C" stroke-width="1"/>'
+                  f'<path d="M{px + 8} {py} L{px + 8} {py + 14} M{px + 16} {py} L{px + 16} {py + 14} M{px} {py + 7} L{px + 24} {py + 7}" stroke="#6B4423" stroke-width=".9"/>'
+                  f'<path d="M{px + 2} {py + 2} L{px + 6} {py + 2}" stroke="#8A5A3A" stroke-width="1" stroke-linecap="round"/>')
+        else:
+            c += f'<rect x="{px}" y="{py}" width="24" height="14" rx="1.5" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-dasharray="3 2"/>'
+    # glaçage du faîtage et du bord du toit, avec des coulures
+    c += ('<path d="M-48 -90 L48 -90" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>'
+          '<path d="M-64 -46 L64 -46" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>'
+          + ''.join(f'<ellipse cx="{dx}" cy="-42.5" rx="2.4" ry="{3 + (i % 3)}" fill="#FFFFFF"/>' for i, dx in enumerate(range(-56, 60, 14))))
+    if deco:
+        # caméras en bonbons sous le toit et guirlande de petits bonbons
+        for cx in (-44, 44):
+            c += f'<circle cx="{cx}" cy="-36" r="4.2" fill="#E8473F" stroke="#8A4B1E" stroke-width=".8"/><circle cx="{cx - 1}" cy="-36" r="1.6" fill="#2C2C2A"/>'
+        c += ''.join(f'<circle cx="{-26 + 8 * i}" cy="{-37 if i % 2 else -35}" r="2" fill="{cou[i % 4]}"/>' for i in range(7))
+    if mangee:
+        c += ''.join(f'<circle cx="{mx}" cy="{my}" r="{r}" fill="#6B4423"/>' for mx, my, r in [(-60, 3, 1.6), (-52, 6, 1.2), (52, 5, 1.5), (60, 2, 1.1), (44, 7, 1)])
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def pieces_pain_epices(x, y, s=1):
+    """Ingrédients posés sur la table, base en (x, y) : morceaux de pain d'épices, bol de glaçage,
+    tablette de chocolat et bonbons, sur environ 150 × 60 à s=1."""
+    cou = ['#E8473F', '#F5C542', '#4FA3E0', '#5CC98A']
+    c = ('<path d="M-70 0 L-62 -52 L-30 -52 L-36 0 Z" fill="#C47A3A" stroke="#8A4B1E" stroke-width="1.5" stroke-linejoin="round"/>'
+         '<path d="M-48 0 L-44 -40 L-6 -60 L-14 0 Z" fill="#B5692E" stroke="#8A4B1E" stroke-width="1.5" stroke-linejoin="round"/>'
+         '<path d="M-2 0 Q-2 -22 22 -22 Q46 -22 46 0 Z" fill="#E9F0F6" stroke="#8E9AA6" stroke-width="1.5"/>'
+         '<path d="M2 -16 Q10 -26 22 -24 Q34 -27 42 -16 Q30 -20 22 -18 Q12 -21 2 -16 Z" fill="#FFFFFF"/>'
+         '<path d="M30 -24 L40 -44" stroke="#A9ADB1" stroke-width="2.4" stroke-linecap="round"/>'
+         '<rect x="52" y="-8" width="34" height="8" rx="1.5" fill="#3E2414" stroke="#2A170C" stroke-width="1"/>'
+         '<path d="M60.5 -8 L60.5 0 M69 -8 L69 0 M77.5 -8 L77.5 0" stroke="#6B4423" stroke-width=".9"/>')
+    c += ''.join(f'<circle cx="{bx}" cy="{by}" r="2.6" fill="{cou[i % 4]}"/>' for i, (bx, by) in enumerate([(-26, -2.6), (-20, -2.6), (-23, -7.4), (90, -2.6), (96, -2.6)]))
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def chocolat_bouche():
+    """Traces de chocolat autour de la bouche de fiston, dans son repère, à ajouter après lui."""
+    return ('<g fill="#5A3317" opacity=".85"><circle cx="-7" cy="22" r="2.2"/><circle cx="7.2" cy="23.5" r="1.9"/>'
+            '<circle cx="1.5" cy="27.4" r="1.7"/><circle cx="-3.5" cy="26.6" r="1.2"/></g>')
+
+
+def carre_chocolat(x, y, s=1, angle=0):
+    """Panneau solaire en chocolat isolé (24 × 14 à s=1), centré en (x, y)."""
+    return (f'<g transform="translate({x},{y}) rotate({angle}) scale({s})">'
+            '<rect x="-12" y="-7" width="24" height="14" rx="1.5" fill="#3E2414" stroke="#2A170C" stroke-width="1"/>'
+            '<path d="M-4 -7 L-4 7 M4 -7 L4 7 M-12 0 L12 0" stroke="#6B4423" stroke-width=".9"/></g>')
