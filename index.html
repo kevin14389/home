@@ -201,10 +201,28 @@
   .lecteur-outil{margin-left:auto;flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
   .lecteur-outil svg{width:22px;height:22px}
   .lecteur-outil:hover,.lecteur-outil[aria-expanded="true"]{background:rgba(243,248,238,.18)}
-  .lecteur-outil + .don-fermer{margin-left:0}
+  .lecteur-outil + .don-fermer,.lecteur-outil + .lecteur-outil{margin-left:0}
+  .coeur svg{transition:transform .2s}
+  .coeur[aria-pressed="true"] svg{fill:#F26B5E;stroke:#F26B5E}
+  .coeur.pop svg{animation:pop .35s ease-out}
+  @keyframes pop{40%{transform:scale(1.35)}}
+  .cal-grille button{position:relative}
+  .cal-coeur{position:absolute;top:3px;right:4px;width:10px;height:10px;fill:#F26B5E}
+  .cal-favoris{margin-top:1rem}
+  .cal-favoris[hidden]{display:none}
+  .cal-favoris p{font-size:.85rem;opacity:.85;margin-bottom:.45rem}
+  .cal-favoris-liste{display:flex;flex-wrap:wrap;gap:.4rem}
+  .cal-favoris-liste button{min-height:40px;padding:0 .8rem;border:1px solid rgba(243,248,238,.5);border-radius:999px;background:rgba(243,248,238,.12);color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+  .cal-favoris-liste button:hover{background:rgba(243,248,238,.24)}
+  .cal-favoris-liste button:focus-visible{outline:2px solid #F3F8EE;outline-offset:2px}
+  /* Pied de page, sous la carte postale : mentions légales et crédit météo */
+  .pied{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1.4rem;padding:.5rem 1rem calc(.7rem + env(safe-area-inset-bottom));background:var(--sol-pied,#3B6D11);font-size:.8rem}
+  .pied a{display:inline-flex;align-items:center;min-height:36px;color:#F3F8EE;text-decoration:underline;text-decoration-color:rgba(243,248,238,.5);text-underline-offset:2px}
+  .pied a:hover{text-decoration-color:#F3F8EE}
+  .pied a:focus-visible{outline:2px solid #F3F8EE;outline-offset:2px;border-radius:4px}
   .lecteur-outil:focus-visible,.don-fermer:focus-visible,.cal-grille button:focus-visible,.cal-tete button:focus-visible{outline:2px solid #F3F8EE;outline-offset:2px}
   /* Calendrier : chaque jour qui a sa BD se clique */
-  .calendrier{padding:0 1rem calc(1rem + env(safe-area-inset-bottom))}
+  .calendrier{padding:0 1rem calc(1rem + env(safe-area-inset-bottom));overflow-y:auto;min-height:0;flex:1 1 auto}
   .calendrier[hidden],#vueBD[hidden]{display:none}
   .cal-tete{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.6rem}
   .cal-tete p{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.3rem}
@@ -448,6 +466,10 @@
     <g id="zzz" display="none" stroke="#E6F1FB" stroke-width="1.5" fill="none"><path d="M314 172 L322 172 L314 180 L322 180"/><path d="M326 160 L332 160 L326 166 L332 166"/><path d="M336 150 L340 150 L336 154 L340 154"/></g>
   </svg>
 </main>
+<footer class="pied" id="pied">
+  <a href="mentions-legales.html">Mentions légales et vie privée</a>
+  <a href="https://open-meteo.com/" rel="noopener">Météo : Open-Meteo.com</a>
+</footer>
 
 <!-- Bandes fixes invisibles : donnent à Safari la couleur du ciel (haut) et du sol (bas) -->
 <dialog class="don" id="don" aria-labelledby="donTitre">
@@ -472,6 +494,9 @@
       <p id="lecteurDate">Chez les Delatte</p>
       <h2 id="lecteurTitre">La BD du jour</h2>
     </div>
+    <button class="lecteur-outil coeur" id="lecteurCoeur" type="button" aria-pressed="false" aria-label="Ajouter aux favoris" title="Favori">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-7.6-10.3A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.6c0 5.7-7.6 10.3-7.6 10.3z"/></svg>
+    </button>
     <button class="lecteur-outil" id="lecteurCal" type="button" aria-label="Historique des BD" aria-expanded="false" aria-controls="calendrier" title="Historique">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
     </button>
@@ -492,6 +517,10 @@
       <button type="button" id="calSuiv" aria-label="Mois suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <div class="cal-grille" id="calGrille"></div>
+    <div class="cal-favoris" id="calFavoris" hidden>
+      <p>Vos favoris</p>
+      <div class="cal-favoris-liste" id="calFavorisListe"></div>
+    </div>
   </div>
 </dialog>
 
@@ -693,6 +722,12 @@
     render();
   }
 
+  // Bande du bas (teinte Safari) : couleur du sol, ou celle du pied de page quand il est à l'écran
+  let couleurSol = '#639922', couleurPied = '#3B6D11', piedVisible = false;
+  const majBordBas = () => { $('bordBas').style.backgroundColor = piedVisible ? couleurPied : couleurSol; };
+  if ('IntersectionObserver' in window)
+    new IntersectionObserver(([e]) => { piedVisible = e.isIntersecting; majBordBas(); }).observe($('pied'));
+
   function render(){
     // k : ce que font les Delatte (selon l'heure) ; lum : la lumière dehors (selon le vrai soleil)
     const h = heure(), k = periode(Math.floor(h)), dort = k === 'nuit';
@@ -707,9 +742,10 @@
     // Teinte des barres Safari 26 : ciel en haut, sol en bas
     document.documentElement.style.backgroundColor = ciel;
     $('bordHaut').style.backgroundColor = ciel;
-    $('bordBas').style.backgroundColor = c.h2;
+    couleurSol = c.h2; couleurPied = BANDE_BD[lum]; majBordBas();
     $('pub').style.setProperty('--pc', c.pc);
     $('lecteur').style.setProperty('--bd-sol', BANDE_BD[lum]);
+    $('pied').style.setProperty('--sol-pied', couleurPied);
     ['h0','pf','h1','pm','h2','po','cA','cB','bB'].forEach(id => $(id).setAttribute('fill', c[id]));
     $('river').setAttribute('stroke', c.rv);
     // Fenêtres : allumées selon la lumière, ou comme on les a laissées d'un clic (jusqu'au prochain changement de lumière)
@@ -1124,7 +1160,7 @@
     $('lecteurDate').textContent = dateLongue(ep.date);
     $('lecteurTitre').textContent = ep.titre;
     lpiste.replaceChildren(...ep.cases.map((_, j) => { const d = document.createElement('div'); d.append(imageCase(ep, j)); return d; }));
-    montrerCalendrier(false);
+    montrerCalendrier(false); majCoeur();
     if (!lecteur.open) { pause(); lecteur.showModal(); majVent(); }
     allerCase(i, true); majLecteur();
   }
@@ -1142,6 +1178,26 @@
     if (e.key === 'ArrowRight') { e.preventDefault(); allerCase(caseLue() + 1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); allerCase(caseLue() - 1); }
   });
+
+  // Favoris : gardés seulement dans ce navigateur (stockage local), jamais envoyés nulle part
+  const CLE_FAVORIS = 'delatte.bd.favoris';
+  const favoris = (() => { try { return new Set(JSON.parse(localStorage.getItem(CLE_FAVORIS) || '[]')); } catch { return new Set(); } })();
+  const garderFavoris = () => { try { localStorage.setItem(CLE_FAVORIS, JSON.stringify([...favoris].sort())); } catch {} };
+  const coeur = $('lecteurCoeur');
+  function majCoeur(){
+    const oui = !!episodeLu && favoris.has(episodeLu.date);
+    coeur.setAttribute('aria-pressed', String(oui));
+    coeur.setAttribute('aria-label', oui ? 'Retirer des favoris' : 'Ajouter aux favoris');
+  }
+  coeur.addEventListener('click', () => {
+    if (!episodeLu) return;
+    if (favoris.has(episodeLu.date)) favoris.delete(episodeLu.date); else favoris.add(episodeLu.date);
+    garderFavoris(); majCoeur();
+    coeur.classList.remove('pop'); void coeur.offsetWidth; coeur.classList.add('pop');
+    if (!$('calendrier').hidden) dessinerCalendrier();
+  });
+  const dateCourte = d => { const [a, m, j] = d.split('-').map(Number);
+    return new Intl.DateTimeFormat('fr-BE', {day:'numeric', month:'short', timeZone:'UTC'}).format(new Date(Date.UTC(a, m - 1, j))); };
 
   // Historique : un calendrier où chaque jour qui a sa BD se clique
   let moisCal = {a:0, m:0};
@@ -1172,15 +1228,25 @@
       if (ep) {
         el = document.createElement('button');
         el.type = 'button'; el.title = ep.titre;
-        el.setAttribute('aria-label', dateLongue(d) + ' : ' + ep.titre);
+        el.setAttribute('aria-label', dateLongue(d) + ' : ' + ep.titre + (favoris.has(d) ? ' (favori)' : ''));
         el.setAttribute('aria-current', episodeLu && episodeLu.date === d ? 'true' : 'false');
         el.addEventListener('click', () => { ouvrirLecteur(ep); history.replaceState(null, '', '#bd-' + d); $('lecteurCal').focus(); });
       } else el = document.createElement('span');
       el.textContent = j;
+      if (ep && favoris.has(d)) el.insertAdjacentHTML('beforeend', '<svg class="cal-coeur" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.2-8.5-11.5A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8.5 2.9C20.5 15.8 12 21 12 21z"/></svg>');
       if (d === auj) el.classList.add('aujourdhui');
       cellules.push(el);
     }
     $('calGrille').replaceChildren(...cellules);
+    // Tous les favoris, tous mois confondus, du plus récent au plus ancien
+    const mesFavoris = dispo.filter(e => favoris.has(e.date)).reverse();
+    $('calFavoris').hidden = !mesFavoris.length;
+    $('calFavorisListe').replaceChildren(...mesFavoris.map(e => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = e.titre + ' (' + dateCourte(e.date) + ')';
+      b.addEventListener('click', () => { ouvrirLecteur(e); history.replaceState(null, '', '#bd-' + e.date); $('lecteurCal').focus(); });
+      return b;
+    }));
     const courant = iso(a, m, 1).slice(0, 7);
     $('calPrec').disabled = !dispo.some(e => e.date.slice(0, 7) < courant);
     $('calSuiv').disabled = !dispo.some(e => e.date.slice(0, 7) > courant);
