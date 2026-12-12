@@ -176,7 +176,7 @@
   @media (prefers-reduced-motion:reduce){.avion-vol,.helice,body.nuit .avion .feu{animation:none}}
 
   /* Lecteur : une case à la fois, en grand */
-  .lecteur{border:0;padding:0;margin:auto;width:min(720px,calc(100vw - 24px),calc(100dvh - 150px));max-width:none;max-height:calc(100dvh - 24px);
+  .lecteur{border:0;padding:0;margin:auto;width:min(720px,calc(100vw - 24px),calc(100dvh - 172px));max-width:none;max-height:calc(100dvh - 24px);
     border-radius:20px;overflow:hidden;background:var(--bd-sol,#3B6D11);color:#F3F8EE;font-family:inherit;box-shadow:0 24px 60px rgba(4,44,83,.35)}
   .lecteur[open]{display:flex;flex-direction:column;animation:donIn .22s ease-out}
   .lecteur::backdrop{background:rgba(4,44,83,.62)}
@@ -195,9 +195,25 @@
   .lecteur-pied button:disabled{opacity:.3;cursor:default}
   .lecteur-pied button:focus-visible{outline:2px solid #F3F8EE;outline-offset:2px}
   .lecteur-pied svg{width:20px;height:20px}
-  .points{display:flex;gap:.55rem}
+  .points{display:flex;justify-content:center;gap:.55rem;padding:.7rem 0 0}
   .points i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.35;transition:opacity .2s}
   .points i.vu{opacity:1}
+  /* Pouces : vert j'aime, rouge je n'aime pas, avec le nombre de votes */
+  .votes{display:flex;gap:.5rem}
+  .votes[hidden]{display:none}
+  .lecteur-pied .pouce{width:auto;min-width:78px;height:44px;padding:0 .95rem 0 .8rem;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+    border:0;border-radius:999px;background:#F3F8EE;color:#1E3A55;font:inherit;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;transition:background-color .15s,color .15s}
+  .lecteur-pied .pouce svg{width:20px;height:20px;transition:transform .2s}
+  .pouce-haut svg{color:#2B8A3E}
+  .pouce-bas svg{color:#C92A2A}
+  .lecteur-pied .pouce:hover{background:#fff}
+  .lecteur-pied .pouce-haut[aria-pressed="true"]{background:#2B8A3E;color:#fff}
+  .lecteur-pied .pouce-bas[aria-pressed="true"]{background:#C92A2A;color:#fff}
+  .lecteur-pied .pouce[aria-pressed="true"]{box-shadow:0 0 0 2px #F3F8EE}
+  .pouce[aria-pressed="true"] svg{color:#fff;fill:rgba(255,255,255,.3)}
+  .pouce.pop svg{animation:pop .35s ease-out}
+  .vote-info{text-align:center;font-size:.85rem;line-height:1.3;padding:.45rem 1rem 0}
+  .vote-info:empty{padding:0}
   .lecteur-outil{margin-left:auto;flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
   .lecteur-outil svg{width:22px;height:22px}
   .lecteur-outil:hover,.lecteur-outil[aria-expanded="true"]{background:rgba(243,248,238,.18)}
@@ -504,9 +520,20 @@
   </div>
   <div id="vueBD">
   <div class="lecteur-piste" id="lecteurPiste" tabindex="-1" autofocus></div>
+  <div class="points" id="lecteurPoints" aria-hidden="true"><i class="vu"></i><i></i><i></i><i></i></div>
+  <p class="vote-info" id="voteInfo" role="status"></p>
   <div class="lecteur-pied">
     <button type="button" id="lecteurPrec" aria-label="Case précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="points" id="lecteurPoints" aria-hidden="true"><i class="vu"></i><i></i><i></i><i></i></div>
+    <div class="votes" id="votes" role="group" aria-label="Votre avis sur cette BD" hidden>
+      <button type="button" class="pouce pouce-haut" id="voteHaut" aria-pressed="false" aria-label="J'aime" title="J'aime">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+        <span>0</span>
+      </button>
+      <button type="button" class="pouce pouce-bas" id="voteBas" aria-pressed="false" aria-label="Je n'aime pas" title="Je n'aime pas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+        <span>0</span>
+      </button>
+    </div>
     <button type="button" id="lecteurSuiv" aria-label="Case suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
   </div>
@@ -1153,6 +1180,83 @@
     i = Math.max(0, Math.min(lpiste.children.length - 1, i));
     lpiste.scrollTo({left:i * lpiste.clientWidth, behavior:direct || mouvementReduit.matches ? 'auto' : 'smooth'});
   }
+  // Votes 👍 / 👎 : comptés par le petit serveur votes.delatte.lu (Raspberry Pi, derrière le NAS).
+  // Tant qu'il ne répond pas, les pouces restent cachés. Le numéro de votant n'est écrit qu'au premier vote.
+  const API_VOTES = 'https://votes.delatte.lu';
+  const CLE_VOTANT = 'delatte.bd.votant';
+  const votesLus = new Map();
+  let votesEnPanne = false, voteEnCours = false, voteInfoMinuteur = 0;
+  const estVotant = v => /^[0-9a-f]{32}$/.test(v || '');
+  const lireVotant = () => { try { return localStorage.getItem(CLE_VOTANT) || ''; } catch { return ''; } };
+  async function appelVotes(chemin, options = {}){
+    const ctl = new AbortController(), minuteur = setTimeout(() => ctl.abort(), 6000);
+    const entetes = Object.assign({}, options.headers), v = lireVotant();
+    if (estVotant(v)) entetes['X-Votant'] = v;
+    try {
+      const r = await fetch(API_VOTES + chemin, Object.assign({}, options, {headers: entetes, credentials: 'include', cache: 'no-store', signal: ctl.signal}));
+      return {statut: r.status, d: await r.json().catch(() => ({}))};
+    } finally { clearTimeout(minuteur); }
+  }
+  function afficherVotes(){
+    const e = episodeLu && votesLus.get(episodeLu.date);
+    $('votes').hidden = !e;
+    if (!e) return;
+    [['voteHaut', e.pour, 1, 'J’aime'], ['voteBas', e.contre, -1, 'Je n’aime pas']].forEach(([id, nb, val, libelle]) => {
+      const b = $(id);
+      b.setAttribute('aria-pressed', String(e.moi === val));
+      b.querySelector('span').textContent = nb;
+      b.setAttribute('aria-label', libelle + ', ' + nb + (nb > 1 ? ' votes' : ' vote'));
+    });
+  }
+  function infoVote(texte){
+    clearTimeout(voteInfoMinuteur);
+    $('voteInfo').textContent = texte;
+    if (texte) voteInfoMinuteur = setTimeout(() => { $('voteInfo').textContent = ''; }, 4500);
+  }
+  const garderCompteurs = (date, d) => votesLus.set(date, {pour: d.pour, contre: d.contre, moi: d.moi});
+  async function chargerVotes(date){
+    if (votesEnPanne) return;
+    try {
+      const {statut, d} = await appelVotes('/api/votes?date=' + date);
+      if (statut === 200 && typeof d.pour === 'number') { garderCompteurs(date, d); afficherVotes(); }
+    } catch { if (!votesLus.size) votesEnPanne = true; }
+  }
+  async function voter(valeur){
+    const ep = episodeLu, e = ep && votesLus.get(ep.date);
+    if (!e || voteEnCours) return;
+    voteEnCours = true;
+    const avant = Object.assign({}, e), nouveau = e.moi === valeur ? 0 : valeur;
+    // Affiché tout de suite, puis corrigé par la réponse du serveur
+    if (e.moi === 1) e.pour--;
+    if (e.moi === -1) e.contre--;
+    if (nouveau === 1) e.pour++;
+    if (nouveau === -1) e.contre++;
+    e.moi = nouveau; afficherVotes(); infoVote('');
+    const bouton = $(valeur === 1 ? 'voteHaut' : 'voteBas');
+    bouton.classList.remove('pop'); void bouton.offsetWidth;
+    if (nouveau) bouton.classList.add('pop');
+    try {
+      const {statut, d} = await appelVotes('/api/vote', {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({date: ep.date, valeur: nouveau})});
+      if (statut === 200) {
+        garderCompteurs(ep.date, d);
+        if (estVotant(d.votant)) { try { localStorage.setItem(CLE_VOTANT, d.votant); } catch {} }
+      } else {
+        if (typeof d.pour === 'number') garderCompteurs(ep.date, d); else votesLus.set(ep.date, avant);
+        infoVote(d.erreur === 'reseau' ? 'Ce réseau a déjà voté pour cette BD.'
+          : statut === 429 ? 'Doucement ! Réessayez dans une minute.' : 'Le vote n’a pas pu être compté. Réessayez plus tard.');
+      }
+    } catch {
+      votesLus.set(ep.date, avant);
+      infoVote('Le vote n’a pas pu être compté. Réessayez plus tard.');
+    } finally {
+      voteEnCours = false;
+      afficherVotes();
+    }
+  }
+  $('voteHaut').addEventListener('click', () => voter(1));
+  $('voteBas').addEventListener('click', () => voter(-1));
+
   function ouvrirLecteur(ep, i = 0){
     if (!ep) return;
     if (typeof lecteur.showModal !== 'function') { window.open('bd/' + ep.date + '/1.svg', '_blank', 'noopener'); return; }
@@ -1160,7 +1264,7 @@
     $('lecteurDate').textContent = dateLongue(ep.date);
     $('lecteurTitre').textContent = ep.titre;
     lpiste.replaceChildren(...ep.cases.map((_, j) => { const d = document.createElement('div'); d.append(imageCase(ep, j)); return d; }));
-    montrerCalendrier(false); majCoeur();
+    montrerCalendrier(false); majCoeur(); infoVote(''); afficherVotes(); chargerVotes(ep.date);
     if (!lecteur.open) { pause(); lecteur.showModal(); majVent(); }
     allerCase(i, true); majLecteur();
   }

@@ -1,0 +1,33 @@
+# Votes 👍 / 👎 des BD de delatte.lu — à mettre dans une pile Dockge (ex. /opt/stacks/votes)
+# avec votes.py à côté. Le proxy inversé du NAS envoie https://votes.delatte.lu vers le port 8787.
+services:
+  votes:
+    image: python:3.13-alpine
+    container_name: votes
+    command: ["python", "-u", "/app/votes.py"]
+    volumes:
+      - ./votes.py:/app/votes.py:ro
+      - ./donnees:/donnees
+    ports:
+      - "8787:8787"
+    environment:
+      ORIGINES: "https://delatte.lu,https://www.delatte.lu"
+      MAX_PAR_RESEAU: "3"            # votants différents max par réseau (IP) et par BD
+      GARDE_EMPREINTES_JOURS: "90"   # empreintes IP effacées après ce délai
+      PYTHONDONTWRITEBYTECODE: "1"
+      # STATS_MOT_DE_PASSE: "à choisir"   # sinon, un mot de passe est créé au premier démarrage (voir les journaux)
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID]   # juste le temps de passer /donnees à « nobody »
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 96m
+    pids_limit: 64
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/sante', timeout=3)"]
+      interval: 1m
+      timeout: 5s
+      retries: 3
