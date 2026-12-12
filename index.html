@@ -132,7 +132,7 @@
     border-radius:20px;overflow:hidden;background:#FAFAFA;color:#0C447C;font-family:inherit;
     box-shadow:0 24px 60px rgba(4,44,83,.35)}
   .don[open]{display:flex;flex-direction:column;animation:donIn .22s ease-out}
-  .don::backdrop{background:rgba(4,44,83,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .don::backdrop{background:rgba(4,44,83,.5)}
   @keyframes donIn{from{opacity:0;transform:translateY(12px) scale(.98)}}
   @keyframes donUp{from{transform:translateY(100%)}}
   .don-tete{display:flex;align-items:center;gap:.75rem;padding:.9rem .6rem .9rem 1.25rem;flex:none}
@@ -179,7 +179,9 @@
   .lecteur{border:0;padding:0;margin:auto;width:min(720px,calc(100vw - 24px),calc(100dvh - 150px));max-width:none;max-height:calc(100dvh - 24px);
     border-radius:20px;overflow:hidden;background:var(--bd-sol,#3B6D11);color:#F3F8EE;font-family:inherit;box-shadow:0 24px 60px rgba(4,44,83,.35)}
   .lecteur[open]{display:flex;flex-direction:column;animation:donIn .22s ease-out}
-  .lecteur::backdrop{background:rgba(4,44,83,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .lecteur::backdrop{background:rgba(4,44,83,.62)}
+  /* Fenêtre ouverte : la scène derrière s'arrête (neige, nuages, guirlande…), l'écran n'a plus rien à redessiner */
+  html.scene-figee .scene,html.scene-figee .scene *{animation-play-state:paused!important}
   .lecteur-tete{display:flex;align-items:center;gap:.75rem;padding:.8rem .6rem .7rem 1.25rem;flex:none}
   .lecteur-tete p{font-size:.85rem;opacity:.85}
   .lecteur-tete h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:400;font-size:1.5rem;line-height:1.1}
@@ -1201,6 +1203,11 @@
   chargerBD();
   setInterval(majAvion, 60000);
   setInterval(chargerBD, 30 * 60000);
+
+  // Tant qu'une fenêtre (BD ou café) est ouverte, on fige la scène en dessous
+  const fenetres = [...document.querySelectorAll('dialog')];
+  const figerScene = () => document.documentElement.classList.toggle('scene-figee', fenetres.some(d => d.open));
+  fenetres.forEach(d => new MutationObserver(figerScene).observe(d, {attributes:true, attributeFilter:['open']}));
 
   // C'est parti
   let attente = 0;
