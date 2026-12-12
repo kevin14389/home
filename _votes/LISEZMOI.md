@@ -6,59 +6,42 @@ Raspberry Pi, derrière le proxy inversé du NAS, à l'adresse **https://votes.d
 Tant que cette adresse ne répond pas, les pouces restent cachés sur delatte.lu :
 rien ne casse avant l'installation.
 
-## Installer (une fois)
+## Installation actuelle (13 décembre 2026)
 
-### 1. Le conteneur, sur le Raspberry Pi
+| Élément | Où |
+|---|---|
+| Conteneur | pile Dockge « votes » : `/home/kevin/docker/votes` sur le Pi (192.168.1.235), port 8787 |
+| DNS | Hostinger : `votes` CNAME `kevin143.synology.me` (TTL 300) |
+| Proxy inversé (DSM) | `votes.delatte.lu` et `votes.kevin143.synology.me` (secours) → 192.168.1.235:8787, en-tête `X-Real-IP: $remote_addr` |
+| Certificats (DSM) | Let's Encrypt « Votes des BD (votes.delatte.lu) » et « Votes des BD (votes.kevin143.synology.me) » |
 
-Dans un terminal du Pi (Raspberry Pi Connect), dans le dossier des piles de Dockge
-(`/opt/stacks` par défaut) :
+- Santé : https://votes.delatte.lu/sante doit répondre `"ip_visiteur": "X-Real-IP"`
+- Stats : https://votes.delatte.lu/stats (ou votes.kevin143.synology.me/stats si delatte.lu est bloqué),
+  nom d'utilisateur au choix, mot de passe affiché dans le journal du conteneur au premier démarrage
+  (Dockge ou Dozzle) et gardé dans `donnees/secrets.json`.
 
-```sh
-sudo mkdir -p /opt/stacks/votes && cd /opt/stacks/votes
-sudo curl -fsSLO https://raw.githubusercontent.com/kevin14389/home/main/_votes/votes.py
-sudo curl -fsSLO https://raw.githubusercontent.com/kevin14389/home/main/_votes/compose.yaml
-sudo docker compose up -d
-```
+## Réinstaller ailleurs
 
-La pile « votes » apparaît ensuite dans Dockge. Au premier démarrage, le journal du
-conteneur (Dozzle, ou `sudo docker logs votes`) affiche le **mot de passe de la page de stats**.
-Il est aussi gardé dans `donnees/secrets.json`.
-
-Vérifier depuis le Pi : `curl http://localhost:8787/sante` doit répondre `{"ok": true, …}`.
-
-### 2. Le nom de domaine, chez Hostinger
-
-Ajouter `votes.delatte.lu` exactement comme `sites.delatte.lu` (même type d'enregistrement,
-même cible).
-
-### 3. Le proxy inversé, sur le NAS (DSM)
-
-Panneau de configuration → Portail de connexion → Avancé → Proxy inversé → Créer :
-
-| | Protocole | Nom d'hôte | Port |
-|---|---|---|---|
-| Source | HTTPS | votes.delatte.lu | 443 |
-| Destination | HTTP | adresse IP du Pi | 8787 |
-
-Onglet **En-tête personnalisé** → Créer : `X-Real-IP` = `$remote_addr`
-(sans lui, tous les visiteurs auraient l'adresse du NAS et le plafond par réseau ne marcherait pas).
-
-Puis Sécurité → Certificat : ajouter `votes.delatte.lu` au certificat Let's Encrypt (ou en créer un)
-et l'attribuer à cette règle.
-
-### 4. Vérifier
-
-- https://votes.delatte.lu/sante → `"ip_visiteur": "X-Real-IP"`
-- https://votes.delatte.lu/stats → demande le mot de passe (nom d'utilisateur : n'importe lequel)
-- delatte.lu → ouvrir la BD : les pouces apparaissent sous les cases.
+1. Dans le dossier des piles de Dockge :
+   ```sh
+   mkdir -p ~/docker/votes && cd ~/docker/votes
+   curl -fsSLO https://raw.githubusercontent.com/kevin14389/home/main/_votes/votes.py
+   curl -fsSLO https://raw.githubusercontent.com/kevin14389/home/main/_votes/compose.yaml
+   ```
+   puis « Démarrer » la pile dans Dockge.
+2. DNS : `votes` en CNAME vers `kevin143.synology.me`.
+3. DSM → Panneau de configuration → Portail de connexion → Avancé → Proxy inversé :
+   HTTPS votes.delatte.lu:443 → HTTP 192.168.1.235:8787, onglet « En-tête personnalisé » :
+   `X-Real-IP` = `$remote_addr` (sans lui, tous les visiteurs ont l'adresse du NAS).
+4. DSM → Sécurité → Certificat : Let's Encrypt pour votes.delatte.lu, attribué à la règle.
 
 ## Mettre à jour
 
 ```sh
-cd /opt/stacks/votes
-sudo curl -fsSLO https://raw.githubusercontent.com/kevin14389/home/main/_votes/votes.py
-sudo docker compose restart
+cd ~/docker/votes
+curl -fsSLO https://raw.githubusercontent.com/kevin14389/home/main/_votes/votes.py
 ```
+puis « Redémarrer » la pile dans Dockge.
 
 ## Comment on limite à un vote par personne
 
