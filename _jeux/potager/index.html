@@ -24,6 +24,15 @@
   .retour svg{width:16px;height:16px}
   .pieces{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;background:#fff;border:1px solid #FAC775;font-weight:700;font-size:16px;color:#633806;font-variant-numeric:tabular-nums;white-space:nowrap}
   .pieces svg{width:22px;height:22px}
+  .droite{display:flex;align-items:center;gap:8px}
+  .aide{min-height:36px;padding:0 12px;border:1px solid #B5D4F4;border-radius:999px;background:#fff;color:#0C447C;font-size:14px;font-weight:700;cursor:pointer}
+  .regles h3{font-size:15px;color:#27500A;margin-top:6px}
+  .regles p,.regles li{font-size:14px;line-height:1.45}
+  .regles ul{padding-left:18px;display:flex;flex-direction:column;gap:3px}
+  .regles table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden}
+  .regles th,.regles td{padding:6px 8px;text-align:left;border-bottom:1px solid #EDF2E6}
+  .regles th{font-size:12px;color:#4A6A87;font-weight:600}
+  .regles td.n,.regles th.n{text-align:right;font-variant-numeric:tabular-nums}
   .piece{display:inline-block;width:14px;height:14px;vertical-align:-2px}
 
   /* Le potager */
@@ -200,7 +209,7 @@
         <div class="haut">
           <div class="tete">
             <a class="retour" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Les jeux</a>
-            <span class="pieces" aria-label="Pièces"><svg aria-hidden="true"><use href="#icone-piece"/></svg><span class="nb-pieces">…</span></span>
+            <span class="droite"><button type="button" class="aide" data-regles>Règles</button><span class="pieces" aria-label="Pièces"><svg aria-hidden="true"><use href="#icone-piece"/></svg><span class="nb-pieces">…</span></span></span>
           </div>
           <h1>Le potager</h1>
           <p class="meteo" id="meteo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#2F80C9" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .5-8 5 5 0 0 1 9.6 1.5A3.3 3.3 0 0 1 17 15z"/><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2"/></svg><span id="meteoTexte"></span></p>
@@ -220,7 +229,7 @@
   <!-- Le marché -->
   <section class="ecran page" id="ecran-marche" aria-label="Au marché" hidden>
     <div class="page-tete" style="background:#FAECE7">
-      <div class="tete"><h1 class="titre" style="color:#4A1B0C">Au marché</h1><span class="pieces"><svg aria-hidden="true"><use href="#icone-piece"/></svg><span class="nb-pieces">…</span></span></div>
+      <div class="tete"><h1 class="titre" style="color:#4A1B0C">Au marché</h1><span class="droite"><button type="button" class="aide" data-regles>Règles</button><span class="pieces"><svg aria-hidden="true"><use href="#icone-piece"/></svg><span class="nb-pieces">…</span></span></span></div>
       <div class="onglets" role="tablist" aria-label="Que faire au marché">
         <button type="button" role="tab" id="ongletVendre" aria-selected="true" style="background:#3B6D11">Vendre ma récolte</button>
         <button type="button" role="tab" id="ongletPrix" aria-selected="false">Les prix du jour</button>
@@ -240,7 +249,7 @@
   <!-- Le classement -->
   <section class="ecran page" id="ecran-classement" aria-label="Classement" hidden>
     <div class="page-tete" style="background:#E6F1FB">
-      <h1 class="titre" style="color:#0C447C">Classement</h1>
+      <div class="tete"><h1 class="titre" style="color:#0C447C">Classement</h1><button type="button" class="aide" data-regles>Règles</button></div>
       <div class="onglets" role="tablist" aria-label="Période du classement">
         <button type="button" role="tab" id="ongletMois" aria-selected="true" style="background:#0C447C">Ce mois-ci</button>
         <button type="button" role="tab" id="ongletToujours" aria-selected="false">Depuis toujours</button>
@@ -262,7 +271,7 @@
   <!-- L'atelier -->
   <section class="ecran page" id="ecran-atelier" aria-label="Atelier" hidden>
     <div class="page-tete" style="background:#F1E3C6">
-      <div class="tete"><h1 class="titre" style="color:#4A1B0C">L'atelier</h1><span class="pieces"><svg aria-hidden="true"><use href="#icone-piece"/></svg><span class="nb-pieces">…</span></span></div>
+      <div class="tete"><h1 class="titre" style="color:#4A1B0C">L'atelier</h1><span class="droite"><button type="button" class="aide" data-regles>Règles</button><span class="pieces"><svg aria-hidden="true"><use href="#icone-piece"/></svg><span class="nb-pieces">…</span></span></span></div>
       <p class="note" style="color:#633806">Pour agrandir et équiper le potager.</p>
     </div>
     <div class="page-corps">
@@ -492,6 +501,42 @@
   $('toutRecolter').addEventListener('click', () => agir('recolter', {}, 'Tout est au cellier. Direction le marché !'));
   $('toutArroser').addEventListener('click', () => agir('arroser', {}, 'Tout le potager est arrosé.'));
 
+  // ------------------------------------------------------------------ règles
+  function feuilleRegles() {
+    const lignes = E ? E.ordre.map(l => {
+      const g = E.legumes[l];
+      return `<tr><td>${esc(g.nom)}</td><td class="n">${g.graine}</td><td class="n">${duree(g.duree)}</td><td class="n">${E.prix[l].prix}</td></tr>`;
+    }).join('') : '';
+    ouvrirFeuille('Les règles du potager', `<div class="regles" style="display:flex;flex-direction:column;gap:8px">
+      <p><b>Le but :</b> faire pousser des légumes et les vendre au marché. Chaque pièce gagnée au marché compte pour le classement.</p>
+      <h3>Planter et arroser</h3>
+      <ul>
+        <li>Touche un bac vide et choisis tes graines : elles se paient en plantant, et la terre est arrosée pour 3 h.</li>
+        <li>Les légumes poussent en vrai, même quand le jeu est fermé, mais <b>seulement si la terre est humide</b>. Une étiquette bleue « soif » veut dire que ça ne pousse plus : touche le bac pour l’arroser.</li>
+        <li>Un arrosage tient 6 h (10 h avec le grand arrosoir). Quand il pleut à Louftémont, pour de vrai, tout le potager est arrosé pour 3 h.</li>
+      </ul>
+      <h3>Les légumes</h3>
+      ${lignes ? `<table><tr><th>Légume</th><th class="n">Graines</th><th class="n">Pousse en</th><th class="n">Se vend aujourd’hui</th></tr>${lignes}</table>` : ''}
+      <h3>Récolter et vendre</h3>
+      <ul>
+        <li>Une étiquette jaune veut dire que c’est mûr : touche le bac, la récolte part au cellier.</li>
+        <li>Au marché, tu vends au prix du jour. Les prix changent chaque matin, entre 25 % de moins et 35 % de plus que d’habitude : si le prix est bas, garde ta récolte au cellier.</li>
+      </ul>
+      <h3>Les points et le classement</h3>
+      <ul>
+        <li><b>1 pièce gagnée au marché = 1 point.</b> Acheter des graines ou équiper le potager ne fait pas perdre de points.</li>
+        <li>Deux classements : <b>ce mois-ci</b> (remis à zéro le 1er de chaque mois) et <b>depuis toujours</b>.</li>
+      </ul>
+      <h3>Attention au sanglier</h3>
+      <p>Chaque nuit à 3 h, un sanglier entre et mange un bac de légumes mûrs, sauf si ton potager a une clôture. Récolte avant d’aller dormir !</p>
+      <h3>L’atelier</h3>
+      <p>Avec tes pièces : des bacs en plus (jusqu’à 16), la clôture, un grand arrosoir, un bac à compost (20 % plus vite) et un arroseur automatique.</p>
+      <h3>Astuce</h3>
+      <p>Les radis rapportent le plus à l’heure si tu passes souvent. Avant une longue absence, plante des légumes longs et arrose-les bien.</p>
+    </div>`);
+  }
+  document.addEventListener('click', e => { if (e.target.closest('[data-regles]')) feuilleRegles(); });
+
   // ------------------------------------------------------------------ marché
   function tendance(l) {
     const p = E.prix[l];
@@ -610,7 +655,10 @@
 
   // ------------------------------------------------------------------ rafraîchissement
   async function rafraichir() {
-    try { recevoir(await appel('etat')); }
+    try {
+      recevoir(await appel('etat'));
+      if (!stocker.lire('potager-regles-vues', false)) { stocker.ecrire('potager-regles-vues', true); feuilleRegles(); }
+    }
     catch (e) { if (!E) $('bacs').innerHTML = `<p class="chargement" style="grid-column:1/-1">${esc(e.message)}</p>`; else toast(e.message); }
   }
   setInterval(() => {
