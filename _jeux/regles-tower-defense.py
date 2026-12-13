@@ -33,7 +33,7 @@ ECRAN = r'''function ecranRegles() {
         <li><b>Feu de camp</b> (60, puis 60 et 90)&#8239;: sa fumée ralentit les bêtes et les décourage peu à peu.</li>
         <li><b>Tracteur</b> (90, puis 90 et 130)&#8239;: fonce sur la bête la plus avancée et la repousse en arrière.</li>
         <li><b>Hugo</b> (120, puis 110 et 160)&#8239;: vise de loin avec son rayon de lune.</li>
-        <li><b>L’avion de papa</b> (gratuit)&#8239;: quand il est prêt, choisis un endroit&#8239;: il arrose les bêtes autour et les ralentit. Il se recharge en 40 secondes.</li>
+        <li><b>L’avion de papa</b> (gratuit)&#8239;: quand il est prêt, appelle-le&#8239;: il arrose les bêtes là où elles sont le plus nombreuses et les ralentit. Il se recharge en 40 secondes.</li>
       </ul>
       <h2>Les bêtes</h2>
       <ul>
@@ -56,7 +56,7 @@ ECRAN = r'''function ecranRegles() {
       <h2>Les niveaux</h2>
       <p>Le potager, puis La nuit des sangliers (des bêtes plus costaudes et plus nombreuses), puis L’hiver (ça glisse&#8239;: elles vont encore plus vite). Chaque niveau se débloque en gagnant le précédent, et chacun a son Top 10.</p>
       <h2>Astuces</h2>
-      <p>Le bouton ×1 accélère la partie (×2, ×3). Sur ordinateur&#8239;: touches 1 à 4 pour les défenses, A pour l’avion, P pour la pause.</p>
+      <p>Le bouton ×1 accélère la partie (×2, ×3). Sur ordinateur&#8239;: 1 à 4 pour les défenses, A pour l’avion, barre d’espace pour lancer la vague, V pour la vitesse, P pour la pause, S pour le son.</p>
     </div>
     <div class="actions"><button class="btn btn-bleu" data-ecran="retour-regles">Retour</button></div>`);
 }
@@ -68,7 +68,12 @@ def main():
         sys.exit('À lancer depuis ~/docker/jeux-delatte')
     t = open(FICHIER, encoding='utf-8').read()
     if 'function ecranRegles' in t:
-        print('Les règles sont déjà là.')
+        # Déjà installées : on remplace seulement le texte des règles
+        debut, fin = t.index('function ecranRegles() {'), t.index('function ecranFin(')
+        tmp = FICHIER + '.tmp'
+        open(tmp, 'w', encoding='utf-8').write(t[:debut] + ECRAN + t[fin:])
+        os.replace(tmp, FICHIER)
+        print('Règles mises à jour.')
         return
     remplacements = [
         ('Top 10</button></p>', 'Top 10</button><button class="btn btn-clair" data-ecran="regles">Règles</button></p>'),
