@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le potager des Delatte</title>
+<meta name="description" content="Plante, arrose, récolte et vends tes légumes au marché. Ils poussent en temps réel, même quand tu n'es pas là.">
+<meta name="theme-color" content="#E6F1FB">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='19' r='11' fill='%23E8473F'/%3E%3Cpath d='M16 8c-3-5-8-4-9-2 4 0 6 2 9 2zm0 0c3-5 8-4 9-2-4 0-6 2-9 2z' fill='%235CB338'/%3E%3C/svg%3E">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{background:#97C459;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1E3A55;line-height:1.4}
+  button{font:inherit;color:inherit}
+  .app{max-width:480px;margin:0 auto;min-height:100dvh;background:#97C459;position:relative;padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+  .ecran[hidden],.actions[hidden]{display:none}
+  h1,.titre{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:400;font-size:30px;line-height:1.1}
+  :focus-visible{outline:3px solid #0C447C;outline-offset:2px;border-radius:8px}
+
+  /* En-tête commun */
+  .tete{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .retour{display:inline-flex;align-items:center;gap:4px;min-height:36px;color:#0C447C;font-size:14px;font-weight:600;text-decoration:none}
+  .retour svg{width:16px;height:16px}
+  .pieces{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;background:#fff;border:1px solid #FAC775;font-weight:700;font-size:16px;color:#633806;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pieces svg{width:22px;height:22px}
+  .piece{display:inline-block;width:14px;height:14px;vertical-align:-2px}
+
+  /* Le potager */
+  .scene{position:relative}
+  .ciel{position:relative;height:210px;overflow:hidden}
+  .ciel>svg{position:absolute;left:0;bottom:0;width:100%;height:auto}
+  .ciel .haut{position:absolute;top:calc(10px + env(safe-area-inset-top));left:16px;right:16px;display:flex;flex-direction:column;gap:6px}
+  .meteo{align-self:flex-start;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.92);font-size:12.5px;color:#0C447C}
+  .meteo[hidden]{display:none}
+  .meteo svg{width:18px;height:18px;flex:none}
+  .jardin{position:relative;padding:22px 12px 24px;background:linear-gradient(90deg,#97C459 0 calc(50% - 26px),#E3D3B0 calc(50% - 26px) calc(50% + 26px),#97C459 calc(50% + 26px))}
+  .bacs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:66px;row-gap:34px}
+  .bac{position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+  .bac>svg{display:block;width:100%;height:auto;overflow:visible}
+  .bac:active>svg{transform:scale(.98)}
+  .etiq{position:absolute;top:-13px;left:50%;transform:translateX(-50%);max-width:calc(100% + 30px);white-space:nowrap;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:4px 10px;border-radius:999px;border:2px solid #fff;font-size:12.5px;font-weight:800;line-height:1.2;pointer-events:none}
+  .etiq.pret{background:#FAC775;color:#4A1B0C}
+  .etiq.pousse{background:#fff;color:#27500A;border-radius:12px;font-weight:700;padding-bottom:5px}
+  .etiq.soif{background:#2F80C9;color:#fff}
+  .etiq.libre{background:#F3F8EE;color:#4A1B0C;border:2px dashed #5A3818}
+  .etiq.vente{background:#F1E3C6;color:#4A1B0C}
+  .etiq.ferme{background:#F3F8EE;color:#4A6A87;font-weight:700}
+  .etiq i{display:block;height:4px;border-radius:2px;background:#DDE7CF;overflow:hidden}
+  .etiq i b{display:block;height:100%;background:#639922}
+  .etiq .ligne{display:flex;align-items:center;justify-content:center;gap:4px}
+  .etiq svg{width:12px;height:12px;flex:none}
+  .emplacement{opacity:1}
+  .emplacement.verrou{opacity:.75}
+  .nouvelle{margin:0 12px 14px;padding:12px 14px;border-radius:14px;background:#fff;display:flex;gap:10px;align-items:flex-start;font-size:14px}
+  .nouvelle p{flex:1}
+  .nouvelle button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:#3B6D11;color:#fff;font-weight:700;cursor:pointer}
+  .actions{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:5;pointer-events:none}
+  .actions div{max-width:480px;margin:0 auto;display:flex;gap:8px;padding:10px 14px;background:#639922;pointer-events:auto}
+  .actions button{flex:1;min-height:46px;border:0;border-radius:999px;font-size:15px;font-weight:700;cursor:pointer}
+  .actions button:disabled{opacity:.5;cursor:default}
+  .b-recolte{background:#FAC775;color:#4A1B0C}
+  .b-arrose{background:#2F80C9;color:#fff}
+
+  /* Pages Marché, Classement, Atelier */
+  .page{background:#F3F8EE;min-height:calc(100dvh - 66px)}
+  .page-tete{padding:calc(12px + env(safe-area-inset-top)) 16px 14px;display:flex;flex-direction:column;gap:10px}
+  .page-corps{padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px}
+  .onglets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:#fff}
+  .onglets button{min-height:40px;border:0;border-radius:999px;background:transparent;font-size:14px;font-weight:600;cursor:pointer}
+  .onglets button[aria-selected="true"]{color:#fff;font-weight:700}
+  .note{font-size:13.5px;color:#4A6A87}
+  .carte{border-radius:14px;background:#fff;border:1px solid #DDE7CF}
+  .ligne-l{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #EDF2E6}
+  .ligne-l:last-child{border-bottom:0}
+  .ligne-l .ico{width:38px;height:38px;flex:none}
+  .ligne-l .txt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .ligne-l b{font-size:15px}
+  .petit{font-size:12.5px;color:#4A6A87}
+  .hausse{color:#2B8A3E;font-weight:600}
+  .baisse{color:#C92A2A;font-weight:600}
+  .gros{min-height:52px;border:0;border-radius:999px;background:#EF9F27;color:#4A1B0C;font-size:16px;font-weight:800;cursor:pointer;padding:0 18px}
+  .gros:disabled{opacity:.5;cursor:default}
+  .mini{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:#3B6D11;color:#fff;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+  .mini:disabled{background:#B9C9A8;cursor:default}
+  .mini.ok{background:#DDE7CF;color:#27500A}
+  .vide{padding:18px 14px;text-align:center;font-size:14px;color:#4A6A87}
+  h2{font-size:15px;color:#27500A;margin-top:6px}
+  .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;text-align:center}
+  .podium div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+  .podium .rond{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800}
+  .podium b{font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+  .podium .pts{font-size:12.5px;color:#633806;font-weight:700}
+  .podium i{display:block;width:100%;border-radius:10px 10px 0 0}
+  .rang{list-style:none;font-size:14px}
+  .rang li{display:flex;gap:12px;padding:8px 14px;border-bottom:1px solid #EDF2E6}
+  .rang li:last-child{border-bottom:0}
+  .rang li.moi{background:#FFF4DE;font-weight:700}
+  .rang .n{width:22px;color:#4A6A87}
+  .rang .nom{flex:1;min-width:0;overflow-wrap:anywhere}
+  .rang .t{color:#633806;font-weight:700}
+  .champ{display:flex;gap:8px}
+  .champ input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid #C0DD97;border-radius:12px;font:inherit;font-size:16px;background:#fff;color:#1E3A55}
+  .ameli{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #EDF2E6}
+  .ameli:last-child{border-bottom:0}
+  .ameli .txt{flex:1;display:flex;flex-direction:column;gap:2px}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;word-break:break-all;background:#F3F8EE;border-radius:10px;padding:10px}
+
+  /* Barre de navigation */
+  nav.menu{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#F3F8EE;border-top:1px solid #C0DD97;padding-bottom:env(safe-area-inset-bottom)}
+  nav.menu div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 4px}
+  nav.menu button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border:0;background:none;font-size:12px;color:#4A6A87;cursor:pointer}
+  nav.menu button[aria-current="page"]{color:#27500A;font-weight:700}
+  nav.menu svg{width:24px;height:24px}
+
+  /* Feuille du bas (planter, détails) */
+  .voile{position:fixed;inset:0;z-index:10;background:rgba(4,44,83,.45);display:flex;align-items:flex-end;justify-content:center}
+  .voile[hidden]{display:none}
+  .feuille{width:100%;max-width:480px;max-height:85dvh;overflow:auto;background:#F3F8EE;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+  .feuille .tete h2{margin:0;font-size:20px;color:#1E3A55}
+  .fermer{width:40px;height:40px;border:0;border-radius:50%;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .fermer svg{width:18px;height:18px}
+  .graine{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:1px solid #DDE7CF;border-radius:14px;background:#fff;text-align:left;cursor:pointer;min-height:60px}
+  .graine:disabled{opacity:.5;cursor:default}
+  .graine .txt{flex:1;display:flex;flex-direction:column;gap:2px}
+  .graine .prix{font-weight:800;color:#633806;white-space:nowrap}
+  .barre{height:8px;border-radius:4px;background:#DDE7CF;overflow:hidden}
+  .barre b{display:block;height:100%;background:#639922}
+
+  .toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;max-width:calc(100% - 32px);padding:10px 16px;border-radius:999px;background:#1E3A55;color:#fff;font-size:14px;font-weight:600;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .toast[hidden]{display:none}
+  .chargement{padding:40px 16px;text-align:center;color:#27500A;font-weight:600}
+  @media (prefers-reduced-motion:reduce){.bac:active>svg{transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="clad" width="4" height="10" patternUnits="userSpaceOnUse"><rect width="4" height="10" fill="#BA7517"/><rect x="3.3" width="0.7" height="10" fill="#854F0B"/></pattern>
+    <pattern id="batt" width="8" height="10" patternUnits="userSpaceOnUse"><rect width="8" height="10" fill="#2C2C2A"/><rect width="1.6" height="10" fill="#D3D1C7"/></pattern>
+    <symbol id="bac" viewBox="0 0 146 108"><rect width="146" height="108" rx="5" fill="#9A6332"/><rect y="92" width="146" height="16" rx="3" fill="#7A4A21"/><path d="M48 92v16M98 92v16" stroke="#5E3818" stroke-width="1.5"/><rect x="7" y="7" width="132" height="81" rx="3" fill="#5A3818"/><path d="M12 22h122M12 40h122M12 58h122M12 76h122" stroke="#6D4522" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="bacsec" viewBox="0 0 146 108"><rect width="146" height="108" rx="5" fill="#9A6332"/><rect y="92" width="146" height="16" rx="3" fill="#7A4A21"/><path d="M48 92v16M98 92v16" stroke="#5E3818" stroke-width="1.5"/><rect x="7" y="7" width="132" height="81" rx="3" fill="#A87D52"/><path d="M20 30l8 6-3 8M70 18l5 9 8 2M110 50l-7 8 4 9M40 70l9-4 6 6" stroke="#8C6440" stroke-width="1.4" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="piquets" viewBox="0 0 146 108"><rect x="6" y="6" width="134" height="96" rx="2" fill="none" stroke="#F1E3C6" stroke-width="2" stroke-dasharray="6 5"/><path d="M6 1v12M140 1v12M6 95v12M140 95v12" stroke="#8E521F" stroke-width="4" stroke-linecap="round"/><path d="M30 30l3-7 3 7M100 64l3-7 3 7M60 80l3-7 3 7" stroke="#7FB23F" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="pousse" viewBox="0 0 16 16"><path d="M8 15V9" stroke="#3B7D23" stroke-width="1.6" stroke-linecap="round"/><path d="M8 10C4 10 2.5 7.5 2.5 5c3.4 0 5.5 1.8 5.5 5zM8 9c3 0 5-2 5-4.4-3 0-5 1.6-5 4.4z" fill="#6CC04A"/></symbol>
+    <symbol id="tomate" viewBox="0 0 40 74"><path d="M20 72V4" stroke="#B98A4E" stroke-width="3" stroke-linecap="round"/><path d="M20 70V14M20 44l-11-9M20 34l12-8M20 56l10-7M20 24l-9-6" stroke="#3B7D23" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="9" cy="38" r="6" fill="#E8473F"/><circle cx="31" cy="30" r="6.5" fill="#E8473F"/><circle cx="29" cy="51" r="5.5" fill="#E8473F"/><circle cx="12" cy="22" r="4.5" fill="#E8473F"/><path d="M16 14c4-6 8-6 12-2" stroke="#5CB338" stroke-width="4" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="tomate-j" viewBox="0 0 40 74"><path d="M20 72V4" stroke="#B98A4E" stroke-width="3" stroke-linecap="round"/><path d="M20 70V24M20 50l-10-8M20 42l11-7M20 60l9-6" stroke="#3B7D23" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M14 46c-4 0-6-3-6-5 4 0 6 2 6 5zM27 38c4 0 6-3 6-5-4 0-6 2-6 5zM16 26c4-6 8-6 12-2" stroke="#5CB338" stroke-width="3" fill="#5CB338" stroke-linecap="round"/><circle cx="29" cy="54" r="3.5" fill="#8FD14F"/></symbol>
+    <symbol id="carotte" viewBox="0 0 20 20"><path d="M10 17L5 4M10 17l1-14M10 17l6-12" stroke="#5CB338" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="10" cy="17.5" rx="3.5" ry="2.2" fill="#EF8A2B"/></symbol>
+    <symbol id="carotte-j" viewBox="0 0 20 20"><path d="M10 18L7 9M10 18l1-10M10 18l4-8" stroke="#5CB338" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="salade" viewBox="0 0 30 30"><circle cx="15" cy="16" r="12" fill="#8FD14F"/><circle cx="10" cy="13" r="6.5" fill="#6BB536"/><circle cx="20" cy="14" r="6.5" fill="#6BB536"/><circle cx="15" cy="10" r="5.5" fill="#A6E06A"/></symbol>
+    <symbol id="salade-j" viewBox="0 0 30 30"><circle cx="15" cy="17" r="7" fill="#8FD14F"/><circle cx="12" cy="15" r="3.6" fill="#6BB536"/><circle cx="18" cy="15" r="3.6" fill="#6BB536"/></symbol>
+    <symbol id="radis" viewBox="0 0 20 20"><path d="M10 14C6 10 4 6 6 2M10 14c2-5 5-8 9-8" stroke="#5CB338" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="10" cy="15.5" r="4" fill="#D6336C"/></symbol>
+    <symbol id="radis-j" viewBox="0 0 20 20"><path d="M10 17C7 13 6 10 7 7M10 17c2-4 4-6 7-6" stroke="#5CB338" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="patate" viewBox="0 0 38 36"><circle cx="12" cy="16" r="9" fill="#5E9E32"/><circle cx="26" cy="15" r="9" fill="#5E9E32"/><circle cx="19" cy="10" r="8" fill="#76B343"/><circle cx="14" cy="9" r="1.8" fill="#F7F5EF"/><circle cx="25" cy="7" r="1.8" fill="#F7F5EF"/><ellipse cx="10" cy="30" rx="5" ry="3.6" fill="#C9A66B"/><ellipse cx="22" cy="31" rx="6" ry="4" fill="#C9A66B"/><ellipse cx="31" cy="29" rx="4" ry="3" fill="#C9A66B"/></symbol>
+    <symbol id="patate-j" viewBox="0 0 38 36"><circle cx="13" cy="20" r="7" fill="#5E9E32"/><circle cx="25" cy="19" r="7" fill="#5E9E32"/><circle cx="19" cy="15" r="6.5" fill="#76B343"/></symbol>
+    <symbol id="feuille" viewBox="0 0 40 34"><path d="M20 32C6 32 1 22 4 13c5 3 8 2 9-3 4 4 10 4 14 0 1 5 4 6 9 3 3 9-2 19-16 19z" fill="#4E9A2A"/><path d="M20 30V12M20 22l-8-6M20 22l8-6" stroke="#3B7D23" stroke-width="1.6" fill="none"/></symbol>
+    <symbol id="icone-piece" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#EF9F27"/><circle cx="12" cy="12" r="7" fill="#FAC775"/><path d="M12 8v8M9.5 10h4a1.6 1.6 0 0 1 0 3.2h-3a1.6 1.6 0 0 0 0 3.2h4" stroke="#BA7517" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="goutte" viewBox="0 0 24 24"><path d="M12 3c4 5 6 8.5 6 11a6 6 0 0 1-12 0c0-2.5 2-6 6-11z" fill="currentColor"/></symbol>
+    <symbol id="cadenas" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <!-- Le potager -->
+  <section class="ecran" id="ecran-potager" aria-label="Le potager">
+    <div class="scene">
+      <div class="ciel">
+        <svg viewBox="0 0 390 210" aria-hidden="true">
+          <rect width="390" height="210" fill="#E6F1FB"/>
+          <path d="M150 128a10 10 0 0 1 10-10 14 14 0 0 1 26-4 11 11 0 0 1 14 14z" fill="#fff"/>
+          <path d="M0 162 C70 124 150 130 230 146 C300 160 350 136 390 140 L390 210 L0 210 Z" fill="#C0DD97"/>
+          <path d="M26 162l10-28 10 28zM52 166l8-22 8 22zM140 152l9-24 9 24z" fill="#3B6D11"/>
+          <g transform="translate(250 104) scale(0.64) translate(-362 -168)"><g>
+      <rect x="362" y="226" width="48" height="40" fill="#2C2C2A"/>
+      <rect x="364" y="238" width="44" height="28" fill="#2C2C2A" stroke="#444441" stroke-width="0.8"/>
+      <path d="M364 245 L408 245 M364 252 L408 252 M364 259 L408 259" stroke="#444441" stroke-width="0.6"/>
+      <g fill="#D3D1C7"><rect x="366" y="228" width="1.6" height="8"/><rect x="371" y="227" width="1.6" height="5"/><rect x="375" y="229" width="1.6" height="7"/><rect x="380" y="227" width="1.6" height="9"/><rect x="385" y="228" width="1.6" height="4"/><rect x="389" y="227" width="1.6" height="8"/><rect x="394" y="229" width="1.6" height="6"/><rect x="399" y="227" width="1.6" height="9"/><rect x="404" y="228" width="1.6" height="5"/></g>
+      <path d="M406 203 L524 203 L512 180 L410 180 Z" fill="#444441"/>
+      <rect x="466" y="184" width="40" height="15" fill="#2C2C2A"/>
+      <path d="M476 184 L476 199 M486 184 L486 199 M496 184 L496 199 M466 191.5 L506 191.5" stroke="#5F5E5A" stroke-width="0.6"/>
+      <rect x="448" y="170" width="3" height="12" fill="#B4B2A9"/><rect x="446.5" y="168" width="6" height="3" fill="#B4B2A9"/>
+      <rect x="405" y="201" width="120" height="3" fill="#2C2C2A"/>
+      <rect x="410" y="204" width="110" height="30" fill="url(#clad)"/>
+      <rect x="416" y="207" width="76" height="22" fill="#2C2C2A"/>
+      <rect x="418" y="209" width="12" height="18" fill="#444441"/><rect x="447" y="209" width="7" height="18" fill="#444441"/><rect x="480" y="209" width="10" height="18" fill="#444441"/>
+      <path d="M434 209 L434 227 M442 209 L442 227 M431 214 L446 214 M431 222 L446 222 M459 209 L459 227 M467 209 L467 227 M475 209 L475 227 M455 214 L479 214 M455 222 L479 222" stroke="#BA7517" stroke-width="1.1"/>
+      <rect x="410" y="234" width="57" height="32" fill="url(#batt)"/>
+      <rect x="420" y="242" width="22" height="9" fill="#2C2C2A"/><rect x="421.5" y="243.5" width="19" height="6" fill="#444441"/>
+      <rect x="466" y="234" width="20" height="32" fill="url(#clad)"/>
+      <rect x="470" y="238" width="11" height="28" fill="#2C2C2A"/>
+      <rect x="484" y="226" width="68" height="42" fill="url(#clad)"/>
+      <rect x="484" y="226" width="68" height="1.5" fill="#854F0B"/>
+      <rect x="518" y="244" width="27" height="13" fill="#2C2C2A"/><rect x="519.5" y="245.5" width="24" height="10" fill="#444441"/>
+    </g></g>
+          <rect y="188" width="390" height="22" fill="#97C459"/>
+          <rect x="0" y="182" width="390" height="5" fill="#D8C29A"/><rect x="0" y="196" width="390" height="5" fill="#D8C29A"/>
+          <path d="M6 205V179l5-6 5 6v26zM30 205V179l5-6 5 6v26zM54 205V179l5-6 5 6v26zM78 205V179l5-6 5 6v26zM102 205V179l5-6 5 6v26zM126 205V179l5-6 5 6v26zM150 205V179l5-6 5 6v26zM226 205V179l5-6 5 6v26zM250 205V179l5-6 5 6v26zM274 205V179l5-6 5 6v26zM298 205V179l5-6 5 6v26zM322 205V179l5-6 5 6v26zM346 205V179l5-6 5 6v26zM370 205V179l5-6 5 6v26z" fill="#F1E3C6"/>
+          <path d="M169 210 L172 202 L218 202 L221 210 Z" fill="#E3D3B0"/>
+          <g transform="translate(14 112)"><path d="M22 20v78M8 46h30" stroke="#8E521F" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="20" r="10" fill="#F0C9A8"/><path d="M8 14h28l-4-12H12z" fill="#C9A23A"/><path d="M10 46l-4 22M34 46l4 22M14 46h16l2 24H12z" fill="#2F80C9"/></g>
+        </svg>
+        <div class="haut">
+          <div class="tete">
+            <a class="retour" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Les jeux</a>
+            <span class="pieces" aria-label="Pièces"><svg aria-hidden="true"><use href="#icone-piece"/></svg><span class="nb-pieces">…</span></span>
+          </div>
+          <h1>Le potager</h1>
+          <p class="meteo" id="meteo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#2F80C9" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .5-8 5 5 0 0 1 9.6 1.5A3.3 3.3 0 0 1 17 15z"/><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2"/></svg><span id="meteoTexte"></span></p>
+        </div>
+      </div>
+      <div class="jardin">
+        <div id="nouvelles"></div>
+        <div class="bacs" id="bacs"><p class="chargement" style="grid-column:1/-1">On ouvre la barrière du potager…</p></div>
+      </div>
+    </div>
+    <div class="actions"><div>
+      <button type="button" class="b-recolte" id="toutRecolter" disabled>Tout récolter</button>
+      <button type="button" class="b-arrose" id="toutArroser" disabled>Tout arroser</button>
+    </div></div>
+  </section>
+
+  <!-- Le marché -->
+  <section class="ecran page" id="ecran-marche" aria-label="Au marché" hidden>
+    <div class="page-tete" style="background:#FAECE7">
+      <div class="tete"><h1 class="titre" style="color:#4A1B0C">Au marché</h1><span class="pieces"><svg aria-hidden="true"><use href="#icone-piece"/></svg><span class="nb-pieces">…</span></span></div>
+      <div class="onglets" role="tablist" aria-label="Que faire au marché">
+        <button type="button" role="tab" id="ongletVendre" aria-selected="true" style="background:#3B6D11">Vendre ma récolte</button>
+        <button type="button" role="tab" id="ongletPrix" aria-selected="false">Les prix du jour</button>
+      </div>
+    </div>
+    <div class="page-corps" id="marcheVendre">
+      <p class="note">Les prix changent chaque matin : vends au bon moment, ou garde ta récolte au cellier.</p>
+      <div class="carte" id="cellier"></div>
+      <button type="button" class="gros" id="toutVendre" disabled>Tout vendre</button>
+    </div>
+    <div class="page-corps" id="marchePrix" hidden>
+      <p class="note">Les graines se paient en plantant. Le prix de vente est celui d'aujourd'hui.</p>
+      <div class="carte" id="prixDuJour"></div>
+    </div>
+  </section>
+
+  <!-- Le classement -->
+  <section class="ecran page" id="ecran-classement" aria-label="Classement" hidden>
+    <div class="page-tete" style="background:#E6F1FB">
+      <h1 class="titre" style="color:#0C447C">Classement</h1>
+      <div class="onglets" role="tablist" aria-label="Période du classement">
+        <button type="button" role="tab" id="ongletMois" aria-selected="true" style="background:#0C447C">Ce mois-ci</button>
+        <button type="button" role="tab" id="ongletToujours" aria-selected="false">Depuis toujours</button>
+      </div>
+      <p class="note" style="color:#2B5476">Pièces gagnées au marché. Le 1er du mois, le classement du mois repart à zéro, pas ton potager.</p>
+    </div>
+    <div class="page-corps">
+      <div class="podium" id="podium"></div>
+      <ol class="rang carte" id="rang"></ol>
+      <div class="carte" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+        <label for="pseudo" style="font-weight:700;font-size:14px">Ton nom au classement</label>
+        <p class="petit" id="nomActuel"></p>
+        <div class="champ"><input id="pseudo" maxlength="16" autocomplete="nickname" placeholder="Un pseudo (2 à 16 caractères)"><button type="button" class="mini" id="choisirPseudo">Choisir</button></div>
+        <p class="petit">Le même dans tous les jeux de jeux.delatte.lu. Laisse vide pour rester anonyme.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- L'atelier -->
+  <section class="ecran page" id="ecran-atelier" aria-label="Atelier" hidden>
+    <div class="page-tete" style="background:#F1E3C6">
+      <div class="tete"><h1 class="titre" style="color:#4A1B0C">L'atelier</h1><span class="pieces"><svg aria-hidden="true"><use href="#icone-piece"/></svg><span class="nb-pieces">…</span></span></div>
+      <p class="note" style="color:#633806">Pour agrandir et équiper le potager.</p>
+    </div>
+    <div class="page-corps">
+      <div class="carte" id="ameliorations"></div>
+      <h2>Ton potager sur un autre appareil</h2>
+      <div class="carte" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+        <p class="petit">Ce code est la clé de ton potager (et de tes scores). Garde-le pour toi : celui qui l'a peut jouer à ta place.</p>
+        <button type="button" class="mini" id="montrerCode" style="align-self:flex-start">Montrer mon code</button>
+        <p class="code" id="code" hidden></p>
+        <label for="codeAutre" style="font-weight:700;font-size:14px;margin-top:6px">J'ai déjà un potager ailleurs</label>
+        <div class="champ"><input id="codeAutre" autocomplete="off" spellcheck="false" placeholder="Colle ton code ici"><button type="button" class="mini" id="utiliserCode">Utiliser</button></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="menu" aria-label="Menu du jeu"><div>
+    <button type="button" data-ecran="potager" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V11M12 13c-5 0-7-3-7-7 4 0 7 2 7 7zM12 11c4 0 6-3 6-6-4 0-6 2-6 6z"/><path d="M4 21h16"/></svg>Potager</button>
+    <button type="button" data-ecran="marche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg>Marché</button>
+    <button type="button" data-ecran="classement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11H3v10M15 21V5H9v16M21 21v-7h-5v7M2 21h20"/></svg>Classement</button>
+    <button type="button" data-ecran="atelier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Atelier</button>
+  </div></nav>
+</div>
+
+<div class="voile" id="voile" hidden>
+  <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="feuilleTitre">
+    <div class="tete"><h2 id="feuilleTitre"></h2><button type="button" class="fermer" id="fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="feuilleCorps" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+</div>
+<p class="toast" id="toast" role="status" hidden></p>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const API = '/potager/api/';
+  const stocker = {
+    lire(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+
+  // Le joueur : la même clé secrète que dans les autres jeux de jeux.delatte.lu
+  let cle = stocker.lire('jeux-joueur', null);
+  if (!/^[0-9a-f]{64}$/.test(cle || '')) {
+    const o = crypto.getRandomValues(new Uint8Array(32));
+    cle = [...o].map(x => x.toString(16).padStart(2, '0')).join('');
+    stocker.ecrire('jeux-joueur', cle);
+  }
+
+  const PRET = {radis: 'Radis prêts', salade: 'Salades prêtes', carotte: 'Carottes prêtes', patate: 'Patates prêtes', tomate: 'Tomates prêtes', potiron: 'Potiron prêt'};
+  const PLANTE = {radis: 'Radis plantés', salade: 'Salades plantées', carotte: 'Carottes plantées', patate: 'Pommes de terre plantées', tomate: 'Tomates plantées', potiron: 'Potiron planté'};
+  const COURT = {radis: 'Radis', salade: 'Salades', carotte: 'Carottes', patate: 'Patates', tomate: 'Tomates', potiron: 'Potiron'};
+  const nf = new Intl.NumberFormat('fr-BE');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const piece = '<svg class="piece" aria-hidden="true"><use href="#icone-piece"/></svg>';
+
+  function duree(s) {
+    s = Math.max(0, Math.round(s));
+    if (s < 60) return 'moins d’une minute';
+    const h = Math.floor(s / 3600), m = Math.ceil((s % 3600) / 60);
+    if (m === 60) return (h + 1) + ' h';
+    if (h === 0) return m + ' min';
+    return m ? h + ' h ' + String(m).padStart(2, '0') : h + ' h';
+  }
+
+  let E = null, recu = 0, occupe = false, periode = 'mois', ecran = 'potager';
+
+  async function appel(route, corps) {
+    const r = await fetch(API + route, {
+      method: corps === undefined ? 'GET' : 'POST',
+      headers: Object.assign({'X-Joueur': cle}, corps === undefined ? {} : {'Content-Type': 'application/json'}),
+      body: corps === undefined ? undefined : JSON.stringify(corps), cache: 'no-store'});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.erreur || 'Le potager ne répond pas. Réessaie dans un instant.');
+    return d;
+  }
+
+  let toastMinuteur = 0;
+  function toast(texte) {
+    const t = $('toast'); t.textContent = texte; t.hidden = false;
+    clearTimeout(toastMinuteur); toastMinuteur = setTimeout(() => { t.hidden = true; }, 3200);
+  }
+
+  async function agir(route, corps, message) {
+    if (occupe) return;
+    occupe = true;
+    try { recevoir(await appel(route, corps)); if (message) toast(message); }
+    catch (e) { toast(e.message); }
+    finally { occupe = false; }
+  }
+
+  function recevoir(e) { E = e; recu = Date.now(); afficher(); }
+  const ecoule = () => (Date.now() - recu) / 1000;
+
+  // ------------------------------------------------------------------ dessin des bacs
+  function plantes(b) {
+    const l = b.legume, p = b.mur ? 1 : b.progres;
+    if (!l) return '';
+    if (p < 0.34) {
+      let s = '';
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) s += `<use href="#pousse" x="${14 + i * 25}" y="${14 + j * 25}" width="16" height="16"/>`;
+      return s;
+    }
+    const jeune = b.mur ? '' : '-j';
+    let s = '';
+    if (l === 'tomate') [10, 53, 96].forEach(x => { s += `<use href="#tomate${jeune}" x="${x}" y="4" width="40" height="82"/>`; });
+    else if (l === 'carotte' || l === 'radis') { for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) s += `<use href="#${l}${jeune}" x="${12 + i * 21}" y="${8 + j * 26}" width="20" height="20"/>`; }
+    else if (l === 'salade') { for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) s += `<use href="#salade${jeune}" x="${12 + i * 44}" y="${10 + j * 40}" width="34" height="34"/>`; }
+    else if (l === 'patate') { for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) s += `<use href="#patate${jeune}" x="${10 + i * 44}" y="${8 + j * 40}" width="38" height="36"/>`; }
+    else if (l === 'potiron') {
+      s = '<path d="M20 70 C40 40 70 70 100 40 S130 30 134 20" stroke="#3B7D23" stroke-width="3" fill="none" stroke-linecap="round"/>'
+        + '<use href="#feuille" x="6" y="42" width="44" height="38"/><use href="#feuille" x="96" y="6" width="44" height="38"/><use href="#feuille" x="50" y="8" width="40" height="34"/>';
+      s += b.mur
+        ? '<ellipse cx="88" cy="64" rx="26" ry="19" fill="#E8792B"/><path d="M88 46v36M76 48c-5 10-5 22 0 32M100 48c5 10 5 22 0 32" stroke="#C25A14" stroke-width="2" fill="none"/><path d="M88 46c0-6 3-8 6-9" stroke="#3B7D23" stroke-width="3" stroke-linecap="round" fill="none"/>'
+        : `<ellipse cx="88" cy="66" rx="${8 + 14 * p}" ry="${6 + 10 * p}" fill="#8FC24A"/>`;
+    }
+    return s;
+  }
+
+  function etiquette(b) {
+    if (!b.legume) return '<span class="etiq libre">Planter</span>';
+    if (b.mur) return `<span class="etiq pret">${PRET[b.legume]}</span>`;
+    const barre = `<i><b style="width:${Math.round(b.progres * 100)}%"></b></i>`;
+    if (!b.humide) return `<span class="etiq soif"><span class="ligne"><svg aria-hidden="true"><use href="#goutte"/></svg>${COURT[b.legume]} · soif</span></span>`;
+    return `<span class="etiq pousse"><span class="ligne">${COURT[b.legume]} · ${duree(b.reste - ecoule())}</span>${barre}</span>`;
+  }
+
+  function libelle(b) {
+    if (!b.legume) return `Bac ${b.n + 1}, libre : planter`;
+    const nom = E.legumes[b.legume].nom;
+    if (b.mur) return `${nom}, prêts à récolter`;
+    return b.humide ? `${nom}, encore ${duree(b.reste - ecoule())}` : `${nom}, à arroser`;
+  }
+
+  function afficherBacs() {
+    const bacs = E.bacs.map(b => {
+      const sec = b.legume && !b.mur && !b.humide;
+      return `<button type="button" class="bac" data-bac="${b.n}" aria-label="${esc(libelle(b))}">`
+        + `<svg viewBox="0 0 146 108" aria-hidden="true"><use href="#${sec ? 'bacsec' : 'bac'}" width="146" height="108"/><g${sec ? ' style="filter:saturate(.5)"' : ''}>${plantes(b)}</g></svg>`
+        + etiquette(b) + '</button>';
+    });
+    if (E.prochain_bac !== null) {
+      const peut = E.pieces >= E.prochain_bac;
+      bacs.push(`<button type="button" class="bac emplacement${peut ? '' : ' verrou'}" data-acheter="bac" aria-label="Acheter un nouveau bac pour ${E.prochain_bac} pièces">`
+        + '<svg viewBox="0 0 146 108" aria-hidden="true"><use href="#piquets" width="146" height="108"/></svg>'
+        + (peut ? `<span class="etiq vente"><span class="ligne">${piece}Acheter · ${nf.format(E.prochain_bac)}</span></span>`
+                : `<span class="etiq ferme"><span class="ligne"><svg aria-hidden="true"><use href="#cadenas"/></svg>${nf.format(E.prochain_bac)} pièces</span></span>`)
+        + '</button>');
+    }
+    $('bacs').innerHTML = bacs.join('');
+    const murs = E.bacs.filter(b => b.mur).length;
+    const secs = E.bacs.filter(b => b.legume && !b.mur && (!b.humide || (b.eau_reste !== null && b.eau_reste < 3600))).length;
+    $('toutRecolter').disabled = !murs; $('toutRecolter').textContent = murs ? `Tout récolter (${murs})` : 'Rien à récolter';
+    $('toutArroser').disabled = !secs; $('toutArroser').textContent = secs ? `Tout arroser (${secs})` : 'Tout est arrosé';
+  }
+
+  function afficher() {
+    if (!E) return;
+    document.querySelectorAll('.nb-pieces').forEach(n => { n.textContent = nf.format(E.pieces); });
+    const m = $('meteo');
+    if (E.pluie.maintenant) { m.hidden = false; $('meteoTexte').textContent = 'Il pleut à Louftémont : tout le potager est arrosé.'; }
+    else if (E.pluie.humide_jusqua > 0) { m.hidden = false; $('meteoTexte').textContent = `La pluie a mouillé le potager pour encore ${duree(E.pluie.humide_jusqua - ecoule())}.`; }
+    else m.hidden = true;
+    $('nouvelles').innerHTML = E.nouvelles.length
+      ? `<div class="nouvelle"><p>${E.nouvelles.map(esc).join('<br>')}</p><button type="button" id="lu">D’accord</button></div>` : '';
+    afficherBacs(); afficherMarche(); afficherAtelier();
+  }
+
+  // ------------------------------------------------------------------ feuille du bas
+  let dernierFocus = null;
+  function ouvrirFeuille(titre, html) {
+    dernierFocus = document.activeElement;
+    $('feuilleTitre').textContent = titre; $('feuilleCorps').innerHTML = html;
+    $('voile').hidden = false; $('fermer').focus();
+  }
+  function fermerFeuille() { $('voile').hidden = true; if (dernierFocus) dernierFocus.focus(); }
+  $('fermer').addEventListener('click', fermerFeuille);
+  $('voile').addEventListener('click', e => { if (e.target === $('voile')) fermerFeuille(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('voile').hidden) fermerFeuille(); });
+
+  function feuillePlanter(n) {
+    const html = E.ordre.map(l => {
+      const g = E.legumes[l], prix = E.prix[l].prix, ok = E.pieces >= g.graine;
+      return `<button type="button" class="graine" data-planter="${l}" data-bac="${n}"${ok ? '' : ' disabled'}>`
+        + `<svg class="ico" viewBox="0 0 146 108" width="54" height="40" aria-hidden="true"><use href="#bac" width="146" height="108"/>${plantes({legume: l, mur: true, progres: 1})}</svg>`
+        + `<span class="txt"><b>${esc(g.nom)}</b><span class="petit">Pousse en ${duree(g.duree)} · se vend ${prix} pièces aujourd’hui</span></span>`
+        + `<span class="prix">${piece} ${g.graine}</span></button>`;
+    }).join('');
+    ouvrirFeuille(`Planter dans le bac ${n + 1}`, html);
+  }
+
+  function feuilleBac(b) {
+    const g = E.legumes[b.legume];
+    const eau = b.humide ? (b.eau_reste === null ? 'Arroseur automatique : la terre reste humide.' : `Terre humide encore ${duree(b.eau_reste - ecoule())}.`) : 'La terre est sèche : ça ne pousse plus.';
+    const html = `<p>${b.humide ? `Prêt dans ${duree(b.reste - ecoule())} si la terre reste humide.` : 'En pause : il faut arroser.'}</p>`
+      + `<div class="barre" role="img" aria-label="${Math.round(b.progres * 100)} %"><b style="width:${Math.round(b.progres * 100)}%"></b></div>`
+      + `<p class="petit">${eau}</p>`
+      + `<button type="button" class="gros" data-arroser="${b.n}" style="background:#2F80C9;color:#fff">Arroser ce bac</button>`;
+    ouvrirFeuille(`${g.nom} (bac ${b.n + 1})`, html);
+  }
+
+  $('feuilleCorps').addEventListener('click', e => {
+    const p = e.target.closest('[data-planter]');
+    if (p) { fermerFeuille(); agir('planter', {bac: +p.dataset.bac, legume: p.dataset.planter}, `${PLANTE[p.dataset.planter]} : la terre est arrosée.`); return; }
+    const a = e.target.closest('[data-arroser]');
+    if (a) { fermerFeuille(); agir('arroser', {bac: +a.dataset.arroser}, 'Arrosé !'); return; }
+    const o = e.target.closest('[data-confirmer]');
+    if (o) { fermerFeuille(); agir('acheter', {objet: o.dataset.confirmer}, o.dataset.merci); }
+  });
+
+  $('bacs').addEventListener('click', e => {
+    const el = e.target.closest('.bac');
+    if (!el || !E) return;
+    if (el.dataset.acheter) {
+      if (E.pieces < E.prochain_bac) { toast(`Il te faut ${nf.format(E.prochain_bac)} pièces pour ce bac. Vends ta récolte au marché !`); return; }
+      ouvrirFeuille('Un bac de plus', `<p>Un nouveau bac en bois, prêt à planter, pour ${nf.format(E.prochain_bac)} pièces.</p><button type="button" class="gros" data-confirmer="bac" data-merci="Nouveau bac installé !">Acheter le bac</button>`);
+      return;
+    }
+    const b = E.bacs.find(x => x.n === +el.dataset.bac);
+    if (!b) return;
+    if (!b.legume) feuillePlanter(b.n);
+    else if (b.mur) agir('recolter', {bac: b.n}, `Récolté : ${E.legumes[b.legume].unite === 'potiron' ? 'un potiron' : `1 ${E.legumes[b.legume].unite}`} au cellier.`);
+    else if (!b.humide) agir('arroser', {bac: b.n}, 'Arrosé !');
+    else feuilleBac(b);
+  });
+  $('nouvelles').addEventListener('click', e => { if (e.target.id === 'lu') agir('lu', {}); });
+  $('toutRecolter').addEventListener('click', () => agir('recolter', {}, 'Tout est au cellier. Direction le marché !'));
+  $('toutArroser').addEventListener('click', () => agir('arroser', {}, 'Tout le potager est arrosé.'));
+
+  // ------------------------------------------------------------------ marché
+  function tendance(l) {
+    const p = E.prix[l];
+    if (p.prix > p.hier) return '<span class="hausse">en hausse</span>';
+    if (p.prix < p.hier) return '<span class="baisse">en baisse</span>';
+    return 'stable';
+  }
+  function afficherMarche() {
+    const lignes = E.ordre.filter(l => E.cellier[l]);
+    let total = 0;
+    $('cellier').innerHTML = lignes.length ? lignes.map(l => {
+      const q = E.cellier[l], prix = E.prix[l].prix, g = E.legumes[l];
+      total += q * prix;
+      return `<div class="ligne-l"><svg class="ico" viewBox="0 0 146 108" aria-hidden="true"><use href="#bac" width="146" height="108"/>${plantes({legume: l, mur: true, progres: 1})}</svg>`
+        + `<span class="txt"><b>${esc(g.nom)} <span class="petit">× ${q}</span></b><span class="petit">${prix} pièces la ${esc(g.unite === 'potiron' ? 'pièce' : g.unite)} · ${tendance(l)}</span></span>`
+        + `<button type="button" class="mini" data-vendre="${l}">${nf.format(q * prix)}</button></div>`;
+    }).join('') : '<p class="vide">Le cellier est vide. Récolte tes légumes mûrs au potager, puis reviens les vendre ici.</p>';
+    $('toutVendre').disabled = !lignes.length;
+    $('toutVendre').textContent = lignes.length ? `Tout vendre pour ${nf.format(total)} pièces` : 'Rien à vendre';
+    $('prixDuJour').innerHTML = E.ordre.map(l => {
+      const g = E.legumes[l];
+      return `<div class="ligne-l"><svg class="ico" viewBox="0 0 146 108" aria-hidden="true"><use href="#bac" width="146" height="108"/>${plantes({legume: l, mur: true, progres: 1})}</svg>`
+        + `<span class="txt"><b>${esc(g.nom)}</b><span class="petit">Graines ${g.graine} pièces · pousse en ${duree(g.duree)}</span></span>`
+        + `<span style="text-align:right"><b style="color:#633806">${E.prix[l].prix}</b><br><span class="petit">${tendance(l)}</span></span></div>`;
+    }).join('');
+  }
+  $('cellier').addEventListener('click', e => {
+    const v = e.target.closest('[data-vendre]');
+    if (v) agir('vendre', {legume: v.dataset.vendre}, 'Vendu !');
+  });
+  $('toutVendre').addEventListener('click', () => agir('vendre', {}, 'Tout est vendu !'));
+  function ongletMarche(prix) {
+    $('ongletVendre').setAttribute('aria-selected', String(!prix)); $('ongletPrix').setAttribute('aria-selected', String(prix));
+    $('ongletVendre').style.background = prix ? 'transparent' : '#3B6D11'; $('ongletPrix').style.background = prix ? '#3B6D11' : 'transparent';
+    $('marcheVendre').hidden = prix; $('marchePrix').hidden = !prix;
+  }
+  $('ongletVendre').addEventListener('click', () => ongletMarche(false));
+  $('ongletPrix').addEventListener('click', () => ongletMarche(true));
+
+  // ------------------------------------------------------------------ atelier
+  function afficherAtelier() {
+    const items = [];
+    if (E.prochain_bac !== null) items.push({code: 'bac', nom: `Un bac de plus (${E.bacs.length + 1}e)`, texte: `Jusqu’à ${E.bacs_max} bacs au potager.`, prix: E.prochain_bac, achete: false});
+    E.ameliorations.forEach(a => items.push(a));
+    $('ameliorations').innerHTML = items.map(a => `<div class="ameli"><span class="txt"><b>${esc(a.nom)}</b><span class="petit">${esc(a.texte)}</span></span>`
+      + (a.achete ? '<button type="button" class="mini ok" disabled>Installé</button>'
+                  : `<button type="button" class="mini" data-acheter="${a.code}"${E.pieces >= a.prix ? '' : ' disabled'}>${nf.format(a.prix)}</button>`) + '</div>').join('');
+  }
+  $('ameliorations').addEventListener('click', e => {
+    const a = e.target.closest('[data-acheter]');
+    if (a) agir('acheter', {objet: a.dataset.acheter}, 'C’est installé !');
+  });
+  $('montrerCode').addEventListener('click', () => {
+    const c = $('code'); c.hidden = !c.hidden;
+    c.textContent = cle.match(/.{1,8}/g).join(' ');
+    $('montrerCode').textContent = c.hidden ? 'Montrer mon code' : 'Cacher mon code';
+  });
+  $('utiliserCode').addEventListener('click', () => {
+    const v = $('codeAutre').value.replace(/[^0-9a-fA-F]/g, '').toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(v)) { toast('Ce code n’est pas complet : il fait 64 caractères.'); return; }
+    if (v === cle) { toast('C’est déjà le code de ce potager.'); return; }
+    stocker.ecrire('jeux-joueur', v); location.reload();
+  });
+
+  // ------------------------------------------------------------------ classement
+  async function chargerClassement() {
+    try {
+      const c = await appel('classement?periode=' + periode);
+      const top = c.top;
+      const pod = [top[1], top[0], top[2]];
+      const couleurs = [['#D3D1C7', '#444441', 40, '#C0DD97'], ['#FAC775', '#633806', 56, '#97C459'], ['#F0C9A8', '#712B13', 28, '#DDE7CF']];
+      const rangs = [2, 1, 3];
+      $('podium').innerHTML = top.length ? pod.map((r, i) => r ? `<div><span class="rond" style="background:${couleurs[i][0]};color:${couleurs[i][1]}">${rangs[i]}</span><b>${esc(r.nom)}</b><span class="pts">${nf.format(r.total)}</span><i style="height:${couleurs[i][2]}px;background:${couleurs[i][3]}"></i></div>` : '<div></div>').join('') : '';
+      let lignes = top.slice(3).map(r => `<li class="${r.moi ? 'moi' : ''}"><span class="n">${r.rang}</span><span class="nom">${esc(r.nom)}${r.moi ? ' (toi)' : ''}</span><span class="t">${nf.format(r.total)}</span></li>`);
+      if (c.moi && c.moi.rang && c.moi.rang > 10) lignes.push(`<li class="moi"><span class="n">${c.moi.rang}</span><span class="nom">${esc(c.moi.nom)} (toi)</span><span class="t">${nf.format(c.moi.total)}</span></li>`);
+      if (!top.length) lignes = ['<li class="vide" style="display:block">Personne n’a encore rien vendu. La première place t’attend !</li>'];
+      else if (c.moi && !c.moi.rang) lignes.push('<li><span class="nom petit">Vends ta première récolte pour entrer au classement.</span></li>');
+      $('rang').innerHTML = lignes.join('');
+      $('rang').hidden = !lignes.length;
+      if (c.moi) $('nomActuel').textContent = `Tu apparais comme « ${c.moi.nom} ».`;
+    } catch (e) { toast(e.message); }
+  }
+  function ongletClassement(p) {
+    periode = p;
+    $('ongletMois').setAttribute('aria-selected', String(p === 'mois')); $('ongletToujours').setAttribute('aria-selected', String(p !== 'mois'));
+    $('ongletMois').style.background = p === 'mois' ? '#0C447C' : 'transparent'; $('ongletToujours').style.background = p === 'mois' ? 'transparent' : '#0C447C';
+    chargerClassement();
+  }
+  $('ongletMois').addEventListener('click', () => ongletClassement('mois'));
+  $('ongletToujours').addEventListener('click', () => ongletClassement('toujours'));
+  $('choisirPseudo').addEventListener('click', async () => {
+    try {
+      const r = await fetch('/api/pseudo', {method: 'POST', headers: {'X-Joueur': cle, 'Content-Type': 'application/json'}, body: JSON.stringify({pseudo: $('pseudo').value})});
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.erreur || 'Ce pseudo n’a pas pu être enregistré.');
+      stocker.ecrire('jeux-nom', d.nom);
+      toast(d.pseudo ? `Tu t’appelles maintenant « ${d.nom} ».` : 'Tu es de nouveau anonyme.');
+      chargerClassement(); rafraichir();
+    } catch (e) { toast(e.message); }
+  });
+
+  // ------------------------------------------------------------------ navigation
+  function montrer(nom) {
+    ecran = nom;
+    document.querySelectorAll('.ecran').forEach(s => { s.hidden = s.id !== 'ecran-' + nom; });
+    document.querySelectorAll('nav.menu button').forEach(b => {
+      if (b.dataset.ecran === nom) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    $('ecran-potager').querySelector('.actions').hidden = nom !== 'potager';
+    document.querySelector('meta[name="theme-color"]').content = {potager: '#E6F1FB', marche: '#FAECE7', classement: '#E6F1FB', atelier: '#F1E3C6'}[nom];
+    if (nom === 'classement') chargerClassement();
+    window.scrollTo(0, 0);
+    history.replaceState(null, '', nom === 'potager' ? location.pathname : '#' + nom);
+  }
+  document.querySelector('nav.menu').addEventListener('click', e => { const b = e.target.closest('button'); if (b) montrer(b.dataset.ecran); });
+
+  // ------------------------------------------------------------------ rafraîchissement
+  async function rafraichir() {
+    try { recevoir(await appel('etat')); }
+    catch (e) { if (!E) $('bacs').innerHTML = `<p class="chargement" style="grid-column:1/-1">${esc(e.message)}</p>`; else toast(e.message); }
+  }
+  setInterval(() => {
+    if (document.hidden || !E) return;
+    // un légume arrive à maturité, ou toutes les 2 minutes : on redemande l'état au serveur
+    const fini = E.bacs.some(b => b.legume && !b.mur && b.humide && b.reste - ecoule() <= 0);
+    if (fini || ecoule() > 120) rafraichir(); else if ($('voile').hidden) afficherBacs();
+  }, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) rafraichir(); });
+
+  // Le joueur est d'abord enregistré par le service des scores (même nom dans tous les jeux)
+  fetch('/api/joueur', {headers: {'X-Joueur': cle}, cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(d => { if (d && d.nom) stocker.ecrire('jeux-nom', d.nom); }).catch(() => {}).finally(rafraichir);
+  const depart = location.hash.slice(1);
+  montrer(['marche', 'classement', 'atelier'].includes(depart) ? depart : 'potager');
+})();
+</script>
+</body>
+</html>
