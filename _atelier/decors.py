@@ -333,3 +333,107 @@ def carre_chocolat(x, y, s=1, angle=0):
     return (f'<g transform="translate({x},{y}) rotate({angle}) scale({s})">'
             '<rect x="-12" y="-7" width="24" height="14" rx="1.5" fill="#3E2414" stroke="#2A170C" stroke-width="1"/>'
             '<path d="M-4 -7 L-4 7 M4 -7 L4 7 M-12 0 L12 0" stroke="#6B4423" stroke-width=".9"/></g>')
+
+
+# ------------------------------------------------------------ Salon et chant choral (ajoutés le 2026-12-13)
+def salon(fenetre=(150, 62), soir=True):
+    """Salon de la maison : mur lin clair, plinthe, parquet à partir de y=340 (pieds vers y=372).
+    fenetre=(x, y) : coin haut gauche du vitrage (110 × 90), ou None. soir=True : Ardenne enneigée à la nuit tombante."""
+    s = ('<rect width="400" height="400" fill="#EDE3D1"/>'
+         '<rect y="334" width="400" height="8" fill="#D6C5A8"/><rect y="340" width="400" height="60" fill="#B98A5A"/>'
+         + ''.join(f'<path d="M0 {352 + i * 14} L400 {352 + i * 14}" stroke="#A0743F" stroke-width="1.5"/>' for i in range(4)))
+    if fenetre:
+        x, y = fenetre
+        ciel = '#36557A' if soir else '#D4E4F2'
+        s += (f'<rect x="{x - 7}" y="{y - 7}" width="124" height="104" rx="4" fill="#8A5A2B"/>'
+              f'<rect x="{x}" y="{y}" width="110" height="90" fill="{ciel}"/>'
+              f'<path d="M{x} {y + 58} C{x + 30} {y + 48} {x + 70} {y + 54} {x + 110} {y + 46} L{x + 110} {y + 90} L{x} {y + 90} Z" fill="#E8EEF4"/>'
+              + pin_neige(x + 20, y + 58, .55, '#2F5A1E') + pin_neige(x + 86, y + 52, .5, '#2F5A1E')
+              + ''.join(f'<circle cx="{x + dx}" cy="{y + dy}" r="1.5" fill="#fff"/>' for dx, dy in [(12, 12), (40, 22), (66, 9), (95, 26), (28, 38), (78, 36), (52, 48)])
+              + f'<path d="M{x + 55} {y} L{x + 55} {y + 90} M{x} {y + 45} L{x + 110} {y + 45}" stroke="#8A5A2B" stroke-width="4"/>'
+              f'<rect x="{x - 11}" y="{y + 90}" width="132" height="8" rx="2" fill="#A0743F"/>')
+    return s
+
+
+def porte_ouverte(x=16):
+    """Porte d'entrée grande ouverte sur la neige à la nuit tombante : embrasure de x à x+104, de y=142 au sol (y=342).
+    Le battant est rabattu contre le mur, à gauche de l'embrasure."""
+    return (f'<rect x="{x - 8}" y="134" width="120" height="210" fill="#8A5A2B"/>'
+            f'<rect x="{x}" y="142" width="104" height="200" fill="#36557A"/>'
+            f'<path d="M{x} 300 C{x + 30} 292 {x + 70} 296 {x + 104} 288 L{x + 104} 342 L{x} 342 Z" fill="#E8EEF4"/>'
+            + pin_neige(x + 24, 298, .7, '#2F5A1E')
+            + ''.join(f'<circle cx="{x + dx}" cy="{dy}" r="1.6" fill="#fff"/>' for dx, dy in [(14, 160), (44, 176), (80, 158), (24, 214), (66, 226), (92, 200), (38, 262), (84, 250)])
+            + f'<path d="M{x} 142 L{x - 14} 128 L{x - 14} 356 L{x} 342 Z" fill="#633806"/>'
+            f'<circle cx="{x - 9}" cy="244" r="2" fill="#F5C542"/>'
+            f'<rect x="{x - 10}" y="338" width="124" height="6" rx="1" fill="#6B4423"/>')
+
+
+def gueridon(x, y=300, sol=372, w=56):
+    """Petit guéridon rond vu de face : plateau centré en x, dessus en y, pied jusqu'au sol."""
+    return (f'<rect x="{x - 3}" y="{y + 6}" width="6" height="{sol - y - 10}" fill="#6B4423"/>'
+            f'<ellipse cx="{x}" cy="{sol - 2}" rx="{w * .32:.1f}" ry="4" fill="#6B4423"/>'
+            f'<ellipse cx="{x}" cy="{y + 4}" rx="{w / 2}" ry="5" fill="#8A5A2B"/>'
+            f'<ellipse cx="{x}" cy="{y}" rx="{w / 2}" ry="5" fill="#A0743F"/>')
+
+
+def enceinte(x, y, s=1, active=False):
+    """Enceinte connectée posée en (x, y) (dessous), environ 26 × 34 à s=1.
+    active=True : anneau lumineux bleu et ondes sonores (elle parle)."""
+    anneau = '#4FA3E0' if active else '#6B6F73'
+    c = ('<ellipse cx="0" cy="0" rx="13" ry="2.5" fill="#000" opacity=".15"/>'
+         '<path d="M-13 -30 L-13 -4 Q-13 0 -9 0 L9 0 Q13 0 13 -4 L13 -30 Z" fill="#4A4F55"/>'
+         + ''.join(f'<path d="M-11 {-25 + 5 * i} L11 {-25 + 5 * i}" stroke="#3A3F44" stroke-width="1" stroke-dasharray="1.5 1.5"/>' for i in range(5))
+         + '<ellipse cx="0" cy="-30" rx="13" ry="3.6" fill="#2C2C2A"/>'
+         f'<ellipse cx="0" cy="-30" rx="9.5" ry="2.3" fill="none" stroke="{anneau}" stroke-width="1.6"/>')
+    if active:
+        c += ('<ellipse cx="0" cy="-30" rx="16" ry="5.5" fill="#4FA3E0" opacity=".3"/>'
+              '<g stroke="#4FA3E0" stroke-width="2" fill="none" stroke-linecap="round">'
+              '<path d="M18 -24 Q22 -16 18 -8"/><path d="M23 -28 Q29 -16 23 -4"/>'
+              '<path d="M-18 -24 Q-22 -16 -18 -8"/><path d="M-23 -28 Q-29 -16 -23 -4"/></g>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def sapin_salon(x, y, s=1, allume=False):
+    """Sapin de Noël du salon, même silhouette que sapin() : pied en (x, y + 6 × s), environ 52 × 76 à s=1.
+    allume=False : guirlande éteinte ; allume=True : guirlande lumineuse, halo et étoile qui brille."""
+    cou = ['#E8473F', '#F5C542', '#4FA3E0', '#5CC98A']
+    c = '<ellipse cx="0" cy="-28" rx="44" ry="50" fill="#FAC775" opacity=".3"/>' if allume else ''
+    c += ('<rect x="-3" y="-2" width="6" height="8" fill="#633806"/>'
+          '<path d="M0 -62 L16 -34 L8 -34 L22 -12 L12 -12 L26 4 L-26 4 L-12 -12 L-22 -12 L-8 -34 L-16 -34 Z" fill="#2F6B1E"/>')
+    c += ''.join(f'<circle cx="{bx}" cy="{by}" r="2.3" fill="{cou[i % 3]}"/>' for i, (bx, by) in enumerate([(-6, -27), (6, -30), (-12, -8), (11, -6), (0, -48)]))
+    festons = [((-10, -42), (0, -36), (10, -44)), ((-17, -23), (0, -14), (17, -24)), ((-22, -4), (0, 6), (22, -5))]
+    lampes = []
+    for (x0, y0), (cx, cy), (x1, y1) in festons:
+        c += f'<path d="M{x0} {y0} Q{cx} {cy} {x1} {y1}" stroke="#2C2C2A" stroke-width=".7" fill="none"/>'
+        n = 5
+        for k in range(n + 1):
+            t = k / n
+            lampes.append(((1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y1))
+    for i, (lx, ly) in enumerate(lampes):
+        if allume:
+            col = cou[i % 4]
+            c += (f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="3.6" fill="{col}" opacity=".35"/>'
+                  f'<circle class="bulb" cx="{lx:.1f}" cy="{ly:.1f}" r="1.7" fill="{col}" style="animation-delay:{(i % 5) * .35:.2f}s"/>')
+        else:
+            c += f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="1.4" fill="#C9C6BD"/>'
+    etoile = 'M0 -70 l2.4 5 5.4 .4 -4.2 3.4 1.3 5.2 -4.9 -3 -4.9 3 1.3 -5.2 -4.2 -3.4 5.4 -.4 Z'
+    if allume:
+        c += ('<circle cx="0" cy="-64" r="9" fill="#FAC775" opacity=".45"/>'
+              '<g stroke="#F5C542" stroke-width="1.2" stroke-linecap="round"><path d="M0 -76 L0 -80 M8 -70 L11 -73 M-8 -70 L-11 -73 M10 -63 L14 -63 M-10 -63 L-14 -63"/></g>'
+              f'<path d="{etoile}" fill="#F5C542"/>')
+    else:
+        c += f'<path d="{etoile}" fill="#C9A94E"/>'
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def bulle_choeur(x, y, w, lignes, queues, taille=15, fond='#FFFFFF'):
+    """Bulle dite ou chantée à plusieurs : comme bulle(), mais avec une queue vers chaque personnage."""
+    h = len(lignes) * taille * 1.22 + 16
+    s = bulle(x, y, w, lignes, queues[0], taille=taille, fond=fond)
+    for qx, qy in queues[1:]:
+        bx = min(max(qx, x + 22), x + w - 22)
+        bord = y + h if qy > y + h else y
+        dec = -1.5 if bord == y + h else 1.5
+        s += (f'<path d="M{bx - 9} {bord:.1f} L{qx} {qy} L{bx + 9} {bord:.1f} Z" fill="{fond}" stroke="{SOMBRE}" stroke-width="2" stroke-linejoin="round"/>'
+              f'<path d="M{bx - 7.5} {bord + dec:.1f} L{qx + (bx - qx) * .12:.1f} {qy + (bord - qy) * .12:.1f} L{bx + 7.5} {bord + dec:.1f} Z" fill="{fond}"/>')
+    return s
