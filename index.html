@@ -281,6 +281,10 @@
       <svg id="cafeico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
       <span id="cafetxt">Offrir un café</span>
     </a>
+    <a class="mail" id="jeux" href="https://jeux.delatte.lu/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 8h9a4.5 4.5 0 0 1 4.4 5.4l-.8 3.9a2.2 2.2 0 0 1-3.8 1l-2.1-2.3h-4.4l-2.1 2.3a2.2 2.2 0 0 1-3.8-1l-.8-3.9A4.5 4.5 0 0 1 7.5 8z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".6" fill="currentColor"/><circle cx="17" cy="13.5" r=".6" fill="currentColor"/></svg>
+      <span>Nos petits jeux</span>
+    </a>
     </div>
   </div>
 
@@ -483,6 +487,7 @@
   </svg>
 </main>
 <footer class="pied" id="pied">
+  <a href="https://jeux.delatte.lu/">Les jeux des Delatte</a>
   <a href="mentions-legales.html">Mentions légales et vie privée</a>
   <a href="https://open-meteo.com/" rel="noopener">Météo : Open-Meteo.com</a>
 </footer>
@@ -839,6 +844,8 @@
     const b = BOISSON[BOISSON_PAR_PERIODE[k]], cf = $('cafe');
     $('cafetxt').textContent = b.txt; $('cafeico').innerHTML = b.ico;
     cf.style.background = c.pb; cf.style.borderColor = c.pbd; cf.style.color = c.pc;
+    const jx = $('jeux');
+    jx.style.background = c.pb; jx.style.borderColor = c.pbd; jx.style.color = c.pc;
     // L'en-tête du panneau de don prend le ciel du moment
     const tete = $('donTete');
     tete.style.background = ciel; tete.style.color = c.t1;
