@@ -437,3 +437,25 @@ def bulle_choeur(x, y, w, lignes, queues, taille=15, fond='#FFFFFF'):
         s += (f'<path d="M{bx - 9} {bord:.1f} L{qx} {qy} L{bx + 9} {bord:.1f} Z" fill="{fond}" stroke="{SOMBRE}" stroke-width="2" stroke-linejoin="round"/>'
               f'<path d="M{bx - 7.5} {bord + dec:.1f} L{qx + (bx - qx) * .12:.1f} {qy + (bord - qy) * .12:.1f} L{bx + 7.5} {bord + dec:.1f} Z" fill="{fond}"/>')
     return s
+
+
+# ------------------------------------------------------------ Journée du singe (ajoutés le 2026-12-14)
+def peluche_singe(x, y, s=1, coucou=False):
+    """Peluche de singe assise, base en (x, y), environ 44 × 46 à s=1 (queue comprise, à droite).
+    coucou=True : elle lève le bras droit de l'image."""
+    brun, clair, fonce = '#7A4A26', '#F0D3A8', '#2C2C2A'
+    bras_d = 'M8 -17 L15 -27' if coucou else 'M8 -17 L12 -7'
+    c = (f'<path d="M8 -5 Q24 -3 22 -16 Q20 -25 13 -21" stroke="{brun}" stroke-width="3" fill="none" stroke-linecap="round"/>'
+         f'<ellipse cx="0" cy="-12" rx="10.5" ry="11.5" fill="{brun}"/><ellipse cx="0" cy="-10" rx="6.5" ry="7.5" fill="{clair}"/>'
+         f'<path d="M-8 -17 L-12 -7 {bras_d}" stroke="{brun}" stroke-width="4.4" stroke-linecap="round"/>'
+         f'<ellipse cx="-7" cy="-2.5" rx="5.5" ry="3.6" fill="{brun}"/><ellipse cx="7" cy="-2.5" rx="5.5" ry="3.6" fill="{brun}"/>'
+         f'<ellipse cx="-9.5" cy="-2.2" rx="2.4" ry="2" fill="{clair}"/><ellipse cx="9.5" cy="-2.2" rx="2.4" ry="2" fill="{clair}"/>'
+         f'<circle cx="-10.5" cy="-32" r="4.4" fill="{brun}"/><circle cx="10.5" cy="-32" r="4.4" fill="{brun}"/>'
+         f'<circle cx="-10.5" cy="-32" r="2.4" fill="{clair}"/><circle cx="10.5" cy="-32" r="2.4" fill="{clair}"/>'
+         f'<circle cx="0" cy="-32" r="10.5" fill="{brun}"/>'
+         f'<circle cx="-3.4" cy="-33" r="3.8" fill="{clair}"/><circle cx="3.4" cy="-33" r="3.8" fill="{clair}"/>'
+         f'<ellipse cx="0" cy="-27.5" rx="7" ry="5.2" fill="{clair}"/>'
+         f'<circle cx="-3.4" cy="-33" r="1.3" fill="{fonce}"/><circle cx="3.4" cy="-33" r="1.3" fill="{fonce}"/>'
+         f'<circle cx="-1.2" cy="-28.6" r=".6" fill="{fonce}"/><circle cx="1.2" cy="-28.6" r=".6" fill="{fonce}"/>'
+         f'<path d="M-3 -26 Q0 -23.4 3 -26" stroke="{fonce}" stroke-width="1" fill="none" stroke-linecap="round"/>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
