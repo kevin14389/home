@@ -459,3 +459,140 @@ def peluche_singe(x, y, s=1, coucou=False):
          f'<circle cx="-1.2" cy="-28.6" r=".6" fill="{fonce}"/><circle cx="1.2" cy="-28.6" r=".6" fill="{fonce}"/>'
          f'<path d="M-3 -26 Q0 -23.4 3 -26" stroke="{fonce}" stroke-width="1" fill="none" stroke-linecap="round"/>')
     return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+# ------------------------------------------------------------ Journée du thé (ajoutés le 2026-12-15)
+def theiere(x, y, s=1, couleur='#4FA3E0', miroir=False, vapeur=False):
+    """Théière posée en (x, y) (dessous), bec à gauche, environ 54 × 40 à s=1.
+    miroir=True : bec à droite et anse à gauche, l'anse est alors vers (x - 24 × s, y - 16 × s)."""
+    sx = -s if miroir else s
+    c = ('<ellipse cx="0" cy="0" rx="17" ry="2.5" fill="#000" opacity=".15"/>'
+         f'<path d="M-14 -10 Q-22 -12 -26 -26 L-22 -27.5 Q-19 -18 -13 -17 Z" fill="{couleur}"/>'
+         f'<path d="M15 -26 Q28 -27 26 -15 Q24 -6 14 -6" stroke="{couleur}" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+         f'<path d="M-18 -15 Q-18 -32 0 -32 Q18 -32 18 -15 Q18 0 0 0 Q-18 0 -18 -15 Z" fill="{couleur}"/>'
+         '<path d="M-17 -11 Q0 -5 17 -11" stroke="#F7F5EF" stroke-width="2" fill="none" opacity=".7"/>'
+         f'<path d="M-10 -30.5 Q0 -39 10 -30.5 Z" fill="{couleur}" stroke="#2C2C2A" stroke-opacity=".3" stroke-width="1"/>'
+         '<circle cx="0" cy="-37.5" r="2.8" fill="#F7F5EF"/>'
+         '<path d="M-11 -21 Q-9 -26 -4 -27.5" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/>')
+    if vapeur:
+        c += '<path d="M-26 -31 q-3 -4 0 -8 q3 -4 0 -8 M-21 -32 q-3 -3 0 -6" stroke="#B4B2A9" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
+    return f'<g transform="translate({x},{y}) scale({sx},{s})">{c}</g>'
+
+
+def tasse_the(x, y, s=1, couleur='#F7F5EF', vapeur=True):
+    """Tasse de thé sur sa soucoupe, posée en (x, y), avec l'étiquette du sachet qui pend. Environ 30 × 22 à s=1."""
+    c = ('<ellipse cx="0" cy="-1.5" rx="15" ry="3" fill="#E2DED3" stroke="#B4B2A9" stroke-width="1"/>'
+         f'<path d="M8 -15 Q15.5 -15.5 14 -10 Q12.5 -6 6.5 -6" stroke="{couleur}" stroke-width="2.4" fill="none"/>'
+         f'<path d="M-10 -17 L10 -17 Q10 -3 0 -3 Q-10 -3 -10 -17 Z" fill="{couleur}" stroke="#B4B2A9" stroke-width="1"/>'
+         '<ellipse cx="0" cy="-17" rx="10" ry="2.2" fill="#B5762A"/>'
+         '<path d="M-2 -17.5 Q-10 -19.5 -11.5 -10.5" stroke="#B4B2A9" stroke-width=".7" fill="none"/>'
+         '<rect x="-14.5" y="-10.5" width="6" height="6.5" rx=".8" fill="#F5C542" stroke="#B5762A" stroke-width=".6"/>')
+    if vapeur:
+        c += '<path d="M-3 -22 q-2.5 -4 0 -7 q2.5 -3 0 -6 M4 -22 q-2.5 -4 0 -7" stroke="#B4B2A9" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def boite_the(x, y, s=1, couleur='#5CC98A'):
+    """Boîte à thé en métal marquée « THÉ », posée en (x, y), environ 30 × 34 à s=1."""
+    c = (f'<rect x="-14" y="-30" width="28" height="30" rx="2" fill="{couleur}"/>'
+         '<rect x="-14" y="-30" width="5" height="30" fill="#FFFFFF" opacity=".25"/>'
+         '<rect x="-15" y="-34" width="30" height="6" rx="1.5" fill="#3A3F44"/>'
+         '<rect x="-10.5" y="-22" width="21" height="13" rx="2" fill="#F7F5EF"/>'
+         f'<text x="0" y="-12" text-anchor="middle" font-family="{POLICE_BULLE}" font-size="9" font-weight="800" fill="#2C2C2A">THÉ</text>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def sachet_the_papa():
+    """Étiquette de sachet de thé qui pend de la tasse de papa (bras_d='tasse'), dans son repère, à ajouter après lui."""
+    return ('<g transform="translate(0,-5)"><path d="M30.5 56.5 Q34.5 56.5 33.6 61" stroke="#F7F5EF" stroke-width=".8" fill="none"/>'
+            '<rect x="31.4" y="61" width="4.4" height="4.8" rx=".6" fill="#F5C542" stroke="#B5762A" stroke-width=".5"/></g>')
+
+
+def couverture(couleur='#C2554A', tasse=True):
+    """Plaid enroulé autour de fiston, dans son repère, à ajouter après fiston('clap', ...) :
+    g(fiston('clap', ...) + couverture(), x, y, s). tasse=True : il tient une tasse de thé à deux mains."""
+    c = (f'<path d="M-13 27 Q-20 28 -21 40 L-23 64 Q0 70 23 64 L21 40 Q20 28 13 27 Q0 33 -13 27 Z" fill="{couleur}"/>'
+         '<g stroke="#F7F5EF" stroke-opacity=".45" stroke-width="2.2"><path d="M-19.5 40 L19.5 40 M-21 54 L21 54"/><path d="M-9 30.5 L-9 65.5 M9 30.5 L9 65.5"/></g>'
+         '<g stroke="#000" stroke-opacity=".16" stroke-width="1.2"><path d="M-20 44 L20 44 M-21.5 58 L21.5 58 M-14 30 L-14 65 M14 30 L14 65"/></g>'
+         '<path d="M-2 31.5 Q4 48 3 67" stroke="#000" stroke-opacity=".25" stroke-width="1.4" fill="none"/>')
+    if tasse:
+        c += ('<path d="M-6 39 L6 39 Q6 50 0 50 Q-6 50 -6 39 Z" fill="#F7F5EF" stroke="#B4B2A9" stroke-width=".8"/>'
+              '<ellipse cx="0" cy="39" rx="6" ry="1.4" fill="#B5762A"/>'
+              '<path d="M1 38.6 Q2.8 39.6 0 42" stroke="#B4B2A9" stroke-width=".5" fill="none"/>'
+              '<rect x="-1.6" y="42" width="3.2" height="3.4" rx=".5" fill="#F5C542"/>'
+              f'<circle cx="-7" cy="46" r="3.4" fill="{PEAU}"/><circle cx="7" cy="46" r="3.4" fill="{PEAU}"/>')
+    return c
+
+
+def lunettes_soleil(couleur='#2C2C2A'):
+    """Lunettes de soleil de fiston, dans son repère, à ajouter après lui."""
+    return (f'<path d="M-15 14.5 L-10.5 13.6 M15 14.5 L10.5 13.6" stroke="{couleur}" stroke-width="1.2" stroke-linecap="round"/>'
+            f'<rect x="-10.8" y="12" width="9.4" height="7.2" rx="2.6" fill="{couleur}"/><rect x="1.4" y="12" width="9.4" height="7.2" rx="2.6" fill="{couleur}"/>'
+            f'<path d="M-1.6 13.8 Q0 12.6 1.6 13.8" stroke="{couleur}" stroke-width="1.3" fill="none"/>'
+            '<path d="M-8.8 13.8 L-6.4 13.8 M3.4 13.8 L5.8 13.8" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>')
+
+
+def lunettes_sanglier(couleur='#1A1A18', monture='#F5C542'):
+    """Lunettes de soleil du sanglier, dans son repère (tourné vers la gauche), à ajouter après lui.
+    La monture est claire pour qu'on les voie sur son pelage sombre."""
+    return (f'<path d="M-14.6 -14.8 L-8 -17.4" stroke="{monture}" stroke-width="1.2" stroke-linecap="round"/>'
+            f'<ellipse cx="-18.6" cy="-13.8" rx="4.2" ry="3.3" fill="{couleur}" stroke="{monture}" stroke-width="1.1"/>'
+            '<path d="M-20.8 -15.2 L-18.6 -15.4" stroke="#FFFFFF" stroke-width=".8" stroke-linecap="round" opacity=".8"/>')
+
+
+def bouee(rx=22, y=51, ry=6.5, couleur='#E8473F'):
+    """Bouée rayée à la taille d'un personnage, dans son repère. Renvoie (arriere, avant) :
+    g(arriere + fiston(...) + avant, x, y, s)."""
+    ar = f'M{-rx} {y} A{rx} {ry} 0 0 1 {rx} {y}'
+    av = f'M{-rx} {y} A{rx} {ry} 0 0 0 {rx} {y}'
+    arriere = (f'<path d="{ar}" stroke="{couleur}" stroke-width="8" fill="none"/>'
+               f'<path d="{ar}" stroke="#F7F5EF" stroke-width="8" fill="none" stroke-dasharray="7 7"/>'
+               f'<path d="{ar}" stroke="#000" stroke-opacity=".15" stroke-width="8" fill="none"/>')
+    avant = (f'<path d="{av}" stroke="{couleur}" stroke-width="9" fill="none" stroke-linecap="round"/>'
+             f'<path d="{av}" stroke="#F7F5EF" stroke-width="9" fill="none" stroke-dasharray="7 7"/>')
+    return arriere, avant
+
+
+def bouee_sanglier(couleur='#E8473F'):
+    """Bouée autour du ventre du sanglier, dans son repère. Renvoie (arriere, avant) :
+    g(arriere + sanglier() + avant, x, y_sol, 3.2)."""
+    arriere = (f'<ellipse cx="3" cy="-12" rx="4.5" ry="11.5" fill="none" stroke="{couleur}" stroke-width="4.5"/>'
+               '<ellipse cx="3" cy="-12" rx="4.5" ry="11.5" fill="none" stroke="#F7F5EF" stroke-width="4.5" stroke-dasharray="4.5 4.5"/>')
+    av = 'M3 -23.5 A4.5 11.5 0 0 0 3 -0.5'
+    avant = (f'<path d="{av}" stroke="{couleur}" stroke-width="5" fill="none"/>'
+             f'<path d="{av}" stroke="#F7F5EF" stroke-width="5" fill="none" stroke-dasharray="4.5 4.5"/>')
+    return arriere, avant
+
+
+def seau(x, y, s=1, couleur='#4FA3E0'):
+    """Seau de plage avec sa pelle, posé en (x, y), environ 30 × 36 à s=1."""
+    c = ('<path d="M2 -12 L13 -33" stroke="#F5C542" stroke-width="2.6" stroke-linecap="round"/>'
+         '<path d="M9.6 -34.6 L16.4 -31.4" stroke="#F5C542" stroke-width="2.6" stroke-linecap="round"/>'
+         '<path d="M-11 -19 Q0 -33 11 -19" stroke="#2C2C2A" stroke-width="1" fill="none"/>'
+         f'<path d="M-11 -20 L11 -20 L9 0 L-9 0 Z" fill="{couleur}"/>'
+         f'<rect x="-12.5" y="-22" width="25" height="4.5" rx="1.5" fill="{couleur}"/>'
+         '<rect x="-12.5" y="-22" width="25" height="4.5" rx="1.5" fill="#000" opacity=".15"/>'
+         '<path d="M-6 -14 L-5 -3" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".45"/>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def serviette(x, y, w=130, couleur='#4FA3E0'):
+    """Serviette de plage étalée au sol, vue un peu de dessus : centrée en x, bord avant en y, 16 de profondeur."""
+    def pt(t, d):
+        return f'{x - w / 2 + t * w + d / 2:.1f} {y - d:.1f}'
+    s = f'<path d="M{pt(0, 0)} L{pt(1, 0)} L{pt(1, 16)} L{pt(0, 16)} Z" fill="{couleur}"/>'
+    s += f'<path d="M{pt(0, 6)} L{pt(1, 6)} L{pt(1, 10)} L{pt(0, 10)} Z" fill="#F7F5EF"/>'
+    s += ''.join(f'<path d="M{pt(t, 0)} L{pt(t, 16)}" stroke="#F5C542" stroke-width="3"/>' for t in (.06, .94))
+    return s
+
+
+def chateau_neige(x, y, s=1):
+    """Petit château de neige moulé au seau, posé en (x, y), environ 50 × 44 à s=1, avec son fanion."""
+    tours = [(-16, 22, 11), (16, 22, 11), (0, 32, 8)]
+    c = '<path d="M0 -32 L0 -44" stroke="#6B4423" stroke-width="1.4"/><path d="M0 -44 L9 -41 L0 -38 Z" fill="#E8473F"/>'
+    c += '<g fill="#FFFFFF" stroke="#AFC2D2" stroke-width="1.4" stroke-linejoin="round">'
+    for cx, h, d in tours:
+        c += (f'<path d="M{cx - d} 0 L{cx - d + 2.5} {-h} L{cx + d - 2.5} {-h} L{cx + d} 0 Z"/>'
+              + ''.join(f'<rect x="{cx - d + 2.5 + i * (2 * d - 5 - 3.4) / 2:.1f}" y="{-h - 4}" width="3.4" height="4.5"/>' for i in range(3)))
+    c += '</g><path d="M-3 0 L-3 -9 Q0 -13 3 -9 L3 0 Z" fill="#AFC2D2"/>'
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
