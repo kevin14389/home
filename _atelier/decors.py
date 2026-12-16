@@ -596,3 +596,54 @@ def chateau_neige(x, y, s=1):
               + ''.join(f'<rect x="{cx - d + 2.5 + i * (2 * d - 5 - 3.4) / 2:.1f}" y="{-h - 4}" width="3.4" height="4.5"/>' for i in range(3)))
     c += '</g><path d="M-3 0 L-3 -9 Q0 -13 3 -9 L3 0 Z" fill="#AFC2D2"/>'
     return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+# ------------------------------------------------------------ Journée du jouet idiot (ajoutés le 2026-12-16)
+def boite_inutile(x, y, s=1, main=False, wifi=False):
+    """Boîte inutile en bois fabriquée par fiston, posée en (x, y) (dessous), environ 46 × 32 à s=1.
+    Interrupteur à gauche du dessus, couvercle à droite. main=True : le couvercle s'ouvre et une petite
+    main mécanique sort pour remettre l'interrupteur sur arrêt (le bras monte jusqu'à y - 48 × s).
+    wifi=True : ondes wifi au-dessus de la boîte (boîte connectée), jusqu'à y - 64 × s."""
+    c = ('<ellipse cx="0" cy="0" rx="24" ry="2.6" fill="#000" opacity=".15"/>'
+         '<rect x="-22" y="-26" width="44" height="26" rx="2" fill="#D9A066" stroke="#8A5A2B" stroke-width="1.2"/>'
+         '<path d="M-20 -18 Q-6 -16 8 -18.5 M-14 -8 Q2 -6 20 -9" stroke="#B57E45" stroke-width=".8" fill="none"/>'
+         '<path d="M-11 -17 l1.6 3.4 3.7 .4 -2.8 2.5 .8 3.7 -3.3 -1.9 -3.3 1.9 .8 -3.7 -2.8 -2.5 3.7 -.4 Z" fill="#E8473F"/>'
+         '<rect x="4" y="-17" width="12" height="9" rx="1.5" fill="#F7F5EF" stroke="#8A5A2B" stroke-width=".7"/>'
+         '<path d="M6.5 -13.5 L13.5 -13.5 M6.5 -10.8 L11.5 -10.8" stroke="#8A5A2B" stroke-width=".9" stroke-linecap="round"/>'
+         # partie fixe du dessus, avec l'interrupteur
+         '<rect x="-23" y="-29" width="23" height="3.6" rx="1" fill="#C98F55" stroke="#8A5A2B" stroke-width="1"/>'
+         '<rect x="-18" y="-31.6" width="10" height="2.8" rx="1" fill="#3A3F44"/>')
+    if main:
+        # interrupteur presque revenu sur arrêt, poussé par la petite main sortie du couvercle
+        c += ('<path d="M-13 -31 L-15.5 -38.5" stroke="#6B6F73" stroke-width="1.8" stroke-linecap="round"/>'
+              '<circle cx="-15.7" cy="-39.2" r="2" fill="#E8473F"/>'
+              '<path d="M8 -29 L5 -47 L-11 -40.5" stroke="#A9ADB1" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+              '<circle cx="5" cy="-47" r="2.4" fill="#6B6F73"/>'
+              '<rect x="-14.6" y="-43" width="5.4" height="4.6" rx="2" fill="#F7F5EF" stroke="#6B6F73" stroke-width=".8"/>'
+              '<path d="M-21 -44 l-3 -2 M-22 -38.5 l-3.4 0 M-20.5 -33.5 l-3 1.6" stroke="#2C2C2A" stroke-width=".9" stroke-linecap="round"/>'
+              # couvercle soulevé, charnière à droite
+              '<g transform="rotate(28 23 -29)"><rect x="0" y="-32.6" width="23" height="3.6" rx="1" fill="#C98F55" stroke="#8A5A2B" stroke-width="1"/></g>'
+              '<path d="M1 -29 L22 -29" stroke="#2C2C2A" stroke-width="1.4"/>')
+    else:
+        c += ('<path d="M-13 -31 L-17.5 -37.5" stroke="#6B6F73" stroke-width="1.8" stroke-linecap="round"/>'
+              '<circle cx="-17.8" cy="-38.2" r="2" fill="#E8473F"/>'
+              '<rect x="0" y="-29" width="23" height="3.6" rx="1" fill="#C98F55" stroke="#8A5A2B" stroke-width="1"/>')
+    if wifi:
+        c += ('<g stroke="#4FA3E0" stroke-width="2.4" fill="none" stroke-linecap="round">'
+              '<path d="M3 -45 Q9 -50 15 -45"/><path d="M-1 -50.5 Q9 -59 19 -50.5"/><path d="M-5 -56 Q9 -68 23 -56"/></g>'
+              '<circle cx="9" cy="-40.5" r="2" fill="#4FA3E0"/>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def lampadaire(x, sol=372, h=150, allume=True):
+    """Lampadaire du salon : pied au sol en (x, sol), abat-jour en haut (de sol - h à sol - h + 30, 46 de large).
+    allume=True : abat-jour lumineux, halo et cône de lumière."""
+    t = sol - h
+    s = ''
+    if allume:
+        s += (f'<path d="M{x - 22} {t + 30} L{x + 22} {t + 30} L{x + 46} {sol} L{x - 46} {sol} Z" fill="#FAC775" opacity=".16"/>'
+              f'<ellipse cx="{x}" cy="{t + 16}" rx="40" ry="32" fill="#FAC775" opacity=".3"/>')
+    s += (f'<rect x="{x - 2}" y="{t + 26}" width="4" height="{h - 28}" fill="#5F5E5A"/>'
+          f'<ellipse cx="{x}" cy="{sol - 2}" rx="16" ry="4" fill="#5F5E5A"/>'
+          f'<path d="M{x - 15} {t} L{x + 15} {t} L{x + 23} {t + 30} L{x - 23} {t + 30} Z" fill="{"#F7E3B5" if allume else "#C9B892"}" stroke="#8A7A5A" stroke-width="1.2" stroke-linejoin="round"/>')
+    return s
