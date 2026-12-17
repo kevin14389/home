@@ -647,3 +647,63 @@ def lampadaire(x, sol=372, h=150, allume=True):
           f'<ellipse cx="{x}" cy="{sol - 2}" rx="16" ry="4" fill="#5F5E5A"/>'
           f'<path d="M{x - 15} {t} L{x + 15} {t} L{x + 23} {t + 30} L{x - 23} {t + 30} Z" fill="{"#F7E3B5" if allume else "#C9B892"}" stroke="#8A7A5A" stroke-width="1.2" stroke-linejoin="round"/>')
     return s
+
+
+# ------------------------------------------------------------ Premier vol en avion (ajoutés le 2026-12-17)
+def avion_papier(x, y, s=1, angle=0, par_avion=True, vol=False):
+    """Avion en papier vu de côté, nez vers la droite, centré en (x, y), environ 56 × 19 à s=1.
+    angle : inclinaison en degrés (négatif = nez vers le haut). par_avion=True : rayures rouges et bleues
+    comme sur une enveloppe « par avion ». vol=True : traits de vitesse derrière la queue."""
+    c = ('<path d="M-26 3 L30 0 L-18 10 Z" fill="#DCE3EA" stroke="#8E9AA6" stroke-width="1" stroke-linejoin="round"/>'
+         '<path d="M-26 -9 L30 0 L-26 3 Z" fill="#FFFFFF" stroke="#8E9AA6" stroke-width="1" stroke-linejoin="round"/>')
+    if par_avion:
+        for d in ('M-24.6 -7.3 L16 -1', 'M-24.6 -6.6 L-24.6 1.6'):
+            c += (f'<path d="{d}" stroke="#E8473F" stroke-width="2.2" stroke-dasharray="2.6 2.6"/>'
+                  f'<path d="{d}" stroke="#2B4C8C" stroke-width="2.2" stroke-dasharray="2.6 2.6" stroke-dashoffset="2.6"/>')
+    if vol:
+        c += '<path d="M-32 -4 L-46 -4 M-31 2 L-52 2 M-26 8 L-40 8" stroke="#8E9AA6" stroke-width="1.6" stroke-linecap="round"/>'
+    return f'<g transform="translate({x},{y}) rotate({angle}) scale({s})">{c}</g>'
+
+
+def lettre(x, y, w=120, h=150, lignes=(), ajout=None, angle=0, plis=False, par_avion=True, taille=13):
+    """Lettre au Père Noël : feuille de w × h, coin haut gauche en (x, y), inclinée de angle degrés autour de son centre.
+    lignes : texte à l'encre bleue, une entrée par ligne (sans lignes : des gribouillis, lisibles même en miroir).
+    ajout : dernière ligne d'une autre écriture, au crayon brun et de travers. plis=True : traces de pliage
+    (lettre dépliée d'un avion en papier). par_avion=True : bordure à rayures rouges et bleues."""
+    cx, cy = x + w / 2, y + h / 2
+    m = max(2.5, min(w, h) * .05)
+    c = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="#FFFDF6" stroke="#B4B2A9" stroke-width="1.2"/>'
+    if par_avion:
+        bord = f'M{x + m} {y + m} L{x + w - m} {y + m} L{x + w - m} {y + h - m} L{x + m} {y + h - m} Z'
+        ep, pas = m * .9, m * 1.6
+        c += (f'<path d="{bord}" fill="none" stroke="#E8473F" stroke-width="{ep:.1f}" stroke-dasharray="{pas:.1f} {pas:.1f}"/>'
+              f'<path d="{bord}" fill="none" stroke="#2B4C8C" stroke-width="{ep:.1f}" stroke-dasharray="{pas:.1f} {pas:.1f}" stroke-dashoffset="{pas:.1f}"/>')
+    if plis:
+        c += (f'<path d="M{cx} {y} L{x} {y + w / 2} M{cx} {y} L{x + w} {y + w / 2} M{cx} {y} L{cx} {y + h} '
+              f'M{x + w * .25} {y} L{x + w * .25} {y + h} M{x + w * .75} {y} L{x + w * .75} {y + h}" stroke="#C9C6BD" stroke-width=".9" fill="none"/>')
+    police = "'Comic Sans MS','Chalkboard SE','Segoe Print',cursive"
+    lh = taille * 1.6
+    if lignes:
+        for i, l in enumerate(lignes):
+            c += (f'<text x="{x + m * 2 + 6:.1f}" y="{y + m * 2 + taille + 8 + i * lh:.1f}" font-family="{police}" font-size="{taille}" '
+                  f'font-weight="700" fill="#2B4C8C">{l}</text>')
+    else:
+        for i in range(4):
+            ly = y + m * 2 + 5 + i * (h - m * 4 - 6) / 4
+            x0, x1 = x + m * 2 + 2, x + w - m * 2 - 2 - (w * .25 if i == 3 else 0)
+            pas = (x1 - x0) / 6
+            d = f'M{x0:.1f} {ly:.1f}' + ''.join(f' q{pas / 2:.1f} {-1.6 if k % 2 else 1.6} {pas:.1f} 0' for k in range(6))
+            c += f'<path d="{d}" stroke="#2B4C8C" stroke-width="1.1" fill="none" stroke-linecap="round"/>'
+    if ajout:
+        ax, ay = x + m * 2 + 4, y + m * 2 + taille + 14 + len(lignes) * lh
+        c += (f'<text x="{ax:.1f}" y="{ay:.1f}" transform="rotate(-5 {ax:.1f} {ay:.1f})" font-family="{police}" font-size="{taille + 2}" '
+              f'font-weight="700" fill="#7A4A26">{ajout}</text>')
+    return f'<g transform="rotate({angle} {cx:.1f} {cy:.1f})">{c}</g>'
+
+
+def crayon(x, y, s=1, angle=0):
+    """Crayon à papier centré en (x, y), pointe vers la droite, environ 42 × 6 à s=1."""
+    c = ('<rect x="-21" y="-3" width="6" height="6" rx="1.5" fill="#F0998A"/><rect x="-16" y="-3" width="3" height="6" fill="#A9ADB1"/>'
+         '<rect x="-13" y="-3" width="26" height="6" fill="#F5C542"/><path d="M-13 -1 L13 -1 M-13 1 L13 1" stroke="#D9A72E" stroke-width=".6"/>'
+         '<path d="M13 -3 L21 0 L13 3 Z" fill="#E8C9A0"/><path d="M18.4 -1 L21 0 L18.4 1 Z" fill="#2C2C2A"/>')
+    return f'<g transform="translate({x},{y}) rotate({angle}) scale({s})">{c}</g>'
