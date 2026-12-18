@@ -707,3 +707,98 @@ def crayon(x, y, s=1, angle=0):
          '<rect x="-13" y="-3" width="26" height="6" fill="#F5C542"/><path d="M-13 -1 L13 -1 M-13 1 L13 1" stroke="#D9A72E" stroke-width=".6"/>'
          '<path d="M13 -3 L21 0 L13 3 Z" fill="#E8C9A0"/><path d="M18.4 -1 L21 0 L18.4 1 Z" fill="#2C2C2A"/>')
     return f'<g transform="translate({x},{y}) rotate({angle}) scale({s})">{c}</g>'
+
+
+# ------------------------------------------------------------ Journée du pull de Noël (ajoutés le 2026-12-18)
+def fiston_pull_noel(*a, couleur='#C0392B', bord='#2F6B1E'):
+    """Fiston en pull de Noël rouge avec un sapin sur le ventre. Mêmes arguments que fiston(), même repère."""
+    f = fiston(*a)
+    for avant, apres in [('#A3B5A0', couleur), ('#8DA08A', bord), ('#7F927C', '#F7F5EF')]:
+        f = f.replace(avant, apres)
+    motif = (f'<rect x="-14.5" y="36" width="29" height="21" fill="{couleur}"/>'
+             '<path d="M-15.4 38.5 l2.2 2.2 2.2 -2.2 2.2 2.2 2.2 -2.2 M15.4 38.5 l-2.2 2.2 -2.2 -2.2 -2.2 2.2 -2.2 -2.2" stroke="#F7F5EF" stroke-width="1.2" fill="none"/>'
+             '<rect x="-1.2" y="52.5" width="2.4" height="3" fill="#633806"/>'
+             '<path d="M0 37.5 L4.6 44 L2.4 44 L6.6 49 L3.6 49 L8 53.2 L-8 53.2 L-3.6 49 L-6.6 49 L-2.4 44 L-4.6 44 Z" fill="#5CC98A" stroke="#1F4A14" stroke-width=".6"/>'
+             '<path d="M0 34.2 l1 2 2.2 .3 -1.6 1.5 .4 2.2 -2 -1 -2 1 .4 -2.2 -1.6 -1.5 2.2 -.3 Z" fill="#F5C542"/>'
+             '<circle cx="-1.6" cy="46" r="1" fill="#F5C542"/><circle cx="2.4" cy="48.4" r="1" fill="#4FA3E0"/><circle cx="-3.4" cy="51.2" r="1" fill="#E8473F"/><circle cx="3.6" cy="51.8" r="1" fill="#F5C542"/>'
+             '<g fill="#F7F5EF"><circle cx="-11.5" cy="46" r="1"/><circle cx="11.5" cy="46" r="1"/><circle cx="-11.8" cy="52.5" r="1"/><circle cx="11.8" cy="52.5" r="1"/></g>')
+    cou = '<rect x="-3.5" y="25"'   # le motif se place juste avant le cou : sous la tête et sous les mains jointes
+    return f.replace(cou, motif + cou, 1)
+
+
+def pull_sanglier():
+    """Affreux pull tricoté du sanglier, dans son repère (tourné vers la gauche), à ajouter après lui :
+    rayures criardes, gros pompons sur le dos et manches aux pattes avant."""
+    def dos(x, e=1.0):
+        r = max(0, 1 - ((x - 1) / 16.6) ** 2) ** .5 * (9 + e)
+        return -12 - r, -12 + r
+    coul = ['#D6409F', '#F5C542', '#2FA36B', '#E8873A', '#7F77DD']
+    s = '<rect x="-11.6" y="-6" width="5.2" height="4.6" rx="1" fill="#2FA36B"/><rect x="4.4" y="-6" width="5.2" height="4.6" rx="1" fill="#2FA36B"/>'
+    x0, pas = -9.5, 2.3
+    for i in range(10):
+        a, b = x0 + i * pas, x0 + (i + 1) * pas + .15
+        (ha, ba), (hb, bb) = dos(a), dos(b)
+        s += f'<path d="M{a:.2f} {ha:.2f} L{b:.2f} {hb:.2f} L{b:.2f} {bb:.2f} L{a:.2f} {ba:.2f} Z" fill="{coul[i % 5]}"/>'
+    s += '<path d="M-7 -12 l1.6 -1.8 1.6 1.8 1.6 -1.8 1.6 1.8 1.6 -1.8 1.6 1.8 1.6 -1.8 1.6 1.8 1.6 -1.8 1.6 1.8 1.6 -1.8 1.6 1.8" stroke="#F7F5EF" stroke-width=".9" fill="none" stroke-linejoin="round"/>'
+    for x in (-9.5, 13.5):      # col et bas du pull
+        h, b = dos(x)
+        s += f'<path d="M{x} {h:.2f} Q{x - 1.4} -12 {x} {b:.2f}" stroke="#E8473F" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    for x, c in [(-5, '#F7F5EF'), (1, '#E8473F'), (7, '#F7F5EF')]:
+        s += f'<circle cx="{x}" cy="{dos(x)[0] - 1:.2f}" r="2.1" fill="{c}" stroke="#2C2C2A" stroke-opacity=".25" stroke-width=".4"/>'
+    for x, c in [(-5, '#4FA3E0'), (1.4, '#F7F5EF'), (8, '#4FA3E0')]:
+        s += f'<circle cx="{x}" cy="-7.4" r="1.5" fill="{c}"/>'
+    return s
+
+
+def carton_pull(x, y, s=1, texte='MON PULL'):
+    """Boîte en carton fermée, posée en (x, y), environ 62 × 46 à s=1, d'où dépasse une guirlande allumée."""
+    cou = ['#E8473F', '#F5C542', '#4FA3E0', '#5CC98A']
+    c = ('<ellipse cx="0" cy="-22" rx="44" ry="32" fill="#FAC775" opacity=".28"/>'
+         '<rect x="-29" y="-38" width="58" height="38" rx="1.5" fill="#D9A066" stroke="#8A5A2B" stroke-width="1.3"/>'
+         '<rect x="-31" y="-44" width="62" height="10" rx="1.5" fill="#C98F55" stroke="#8A5A2B" stroke-width="1.3"/>'
+         '<rect x="-5" y="-44" width="10" height="17" fill="#EAD9B8" opacity=".85"/>'
+         '<rect x="-25" y="-24" width="50" height="15" rx="2" fill="#F7F5EF" stroke="#8A5A2B" stroke-width=".7"/>'
+         f'<text x="0" y="-13.3" text-anchor="middle" font-family="{POLICE_BULLE}" font-size="8.4" font-weight="800" fill="#2C2C2A">{texte}</text>')
+    lampes = []
+    for d, pts in [('M-31 -36 Q-41 -30 -36 -20 Q-32 -11 -38 -3', [(-36.5, -31.5), (-37, -22), (-34.4, -13.5), (-38, -4)]),
+                   ('M31 -36 Q40 -31 35 -22 Q31 -14 36 -8', [(36, -32), (36, -23.5), (33.4, -15.5), (36, -8)])]:
+        c += f'<path d="{d}" stroke="#2C2C2A" stroke-width="1" fill="none"/>'
+        lampes += pts
+    for i, (lx, ly) in enumerate(lampes):
+        c += (f'<circle cx="{lx}" cy="{ly}" r="5" fill="{cou[i % 4]}" opacity=".35"/>'
+              f'<circle class="bulb" cx="{lx}" cy="{ly}" r="2.4" fill="{cou[i % 4]}" style="animation-delay:{(i % 5) * .35:.2f}s"/>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def trophee(x, y, s=1, couleur_pull='#E8473F'):
+    """Coupe dorée du concours de pulls, posée en (x, y) (dessous), environ 44 × 50 à s=1, avec un petit pull gravé."""
+    c = ('<path d="M-14 -44 Q-24 -45 -21 -34 Q-19 -26 -9 -26 M14 -44 Q24 -45 21 -34 Q19 -26 9 -26" stroke="#D9A72E" stroke-width="3" fill="none"/>'
+         '<path d="M-3 -20 L3 -20 L4 -8 L-4 -8 Z" fill="#D9A72E"/>'
+         '<path d="M-15 -49 L15 -49 Q15 -17 0 -17 Q-15 -17 -15 -49 Z" fill="#F5C542" stroke="#B5862A" stroke-width="1"/>'
+         '<rect x="-16.5" y="-51" width="33" height="4" rx="2" fill="#F7DC7A" stroke="#B5862A" stroke-width=".8"/>'
+         '<path d="M-11 -44 Q-11 -31 -6 -25" stroke="#FFFFFF" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/>'
+         '<rect x="-11" y="-9" width="22" height="9" rx="1.5" fill="#6B4423"/>'
+         f'<path d="M-3 -42 Q0 -39.6 3 -42 L9 -38.5 L7 -34.5 L4.8 -35.6 L4.8 -28 L-4.8 -28 L-4.8 -35.6 L-7 -34.5 L-9 -38.5 Z" fill="{couleur_pull}" stroke="#7A1F18" stroke-width=".5"/>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def cocarde(x, y, s=1, texte='1er', couleur='#E8473F'):
+    """Cocarde de gagnant à épingler, centrée en (x, y), environ 18 × 26 à s=1."""
+    import math
+    c = f'<path d="M-4 5 L-7 17 L-3 14.5 L-.5 18 L1 6 Z M4 5 L7 17 L3 14.5 L.5 18 L-1 6 Z" fill="{couleur}" stroke="#7A1F18" stroke-width=".4"/>'
+    c += ''.join(f'<circle cx="{7.2 * math.cos(i * math.pi / 5):.1f}" cy="{7.2 * math.sin(i * math.pi / 5):.1f}" r="2.5" fill="{couleur}"/>' for i in range(10))
+    c += (f'<circle cx="0" cy="0" r="7.4" fill="#F5C542" stroke="#F7F5EF" stroke-width="1"/>'
+          f'<text x="0" y="2.6" text-anchor="middle" font-family="{POLICE_BULLE}" font-size="7.4" font-weight="900" fill="#2C2C2A">{texte}</text>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def confettis(n=40, graine=7, h=330):
+    """Pluie de confettis, à dessiner derrière les personnages."""
+    import random
+    rnd = random.Random(graine)
+    cou = ['#E8473F', '#F5C542', '#4FA3E0', '#5CC98A', '#D6409F']
+    s = ''
+    for i in range(n):
+        x, y, a = rnd.uniform(6, 394), rnd.uniform(6, h), rnd.uniform(0, 180)
+        s += f'<rect x="{x:.0f}" y="{y:.0f}" width="7" height="4" rx="1" fill="{cou[i % 5]}" transform="rotate({a:.0f} {x:.0f} {y:.0f})"/>'
+    return s
