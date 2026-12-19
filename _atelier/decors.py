@@ -802,3 +802,75 @@ def confettis(n=40, graine=7, h=330):
         x, y, a = rnd.uniform(6, 394), rnd.uniform(6, h), rnd.uniform(0, 180)
         s += f'<rect x="{x:.0f}" y="{y:.0f}" width="7" height="4" rx="1" fill="{cou[i % 5]}" transform="rotate({a:.0f} {x:.0f} {y:.0f})"/>'
     return s
+
+
+# ------------------------------------------------------------ Journée « Cherche un sapin » (ajoutés le 2026-12-19)
+def _etage_sapin(haut, bas, l, couleur, neige=True, trait='#1F4A14'):
+    """Un étage de branches : pointe en (0, haut), base de largeur 2 × l en y=bas, neige au bout des branches."""
+    h = bas - haut
+    s = (f'<path d="M0 {haut} Q{l * .35:.1f} {haut + h * .6:.1f} {l} {bas} Q{l * .5:.1f} {bas + 3.5} 0 {bas + 1.5} Q{-l * .5:.1f} {bas + 3.5} {-l} {bas} '
+         f'Q{-l * .35:.1f} {haut + h * .6:.1f} 0 {haut} Z" fill="{couleur}" stroke="{trait}" stroke-width="1" stroke-linejoin="round"/>')
+    if neige:
+        for k in (1, -1):
+            s += (f'<path d="M{k * l} {bas} Q{k * l * .62:.1f} {bas - h * .22:.1f} {k * l * .42:.1f} {bas - h * .42:.1f} Q{k * l * .44:.1f} {bas - h * .14:.1f} {k * l * .62:.1f} {bas - h * .07:.1f} '
+                  f'Q{k * l * .8:.1f} {bas + 1.5} {k * l} {bas} Z" fill="#FFFFFF"/>')
+    return s
+
+
+def grand_sapin(x, y, s=1, couleur='#2F6B1E', neige=True, trait='#1F4A14', tronc=True):
+    """Grand sapin de la forêt à quatre étages, pied en (x, y), environ 64 × 106 à s=1."""
+    c = '<rect x="-4" y="-8" width="8" height="8" fill="#633806"/>' if tronc else ''
+    for haut, bas, l in [(-48, -6, 32), (-67, -28, 26), (-86, -50, 20), (-106, -72, 14)]:
+        c += _etage_sapin(haut, bas, l, couleur, neige, trait)
+    if neige:
+        c += '<path d="M0 -106 L4.6 -92 Q2 -94.5 0 -92 Q-2 -94.5 -4.6 -92 Z" fill="#FFFFFF"/>'
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def foret_neige(devant=((20, 318, 1.25), (380, 316, 1.35))):
+    """Forêt d'Ardenne sous la neige, pleine de sapins (sol : y≈320 à 400, pieds vers y=372).
+    devant : sapins du premier rang, en (x, y, échelle)."""
+    s = ('<rect width="400" height="400" fill="#D4E4F2"/>'
+         '<path d="M0 236 C90 214 200 226 290 232 C340 236 375 228 400 226 L400 400 L0 400 Z" fill="#C3D3E0"/>')
+    for x, y, e in [(12, 248, .9), (48, 244, 1.05), (88, 246, .85), (124, 242, 1.1), (164, 246, .9), (202, 244, 1.05), (240, 247, .9), (278, 244, 1.1), (318, 246, .9), (354, 243, 1.05), (392, 246, .9)]:
+        s += grand_sapin(x, y, e, '#9DB7C9', False, '#8BA8BC')
+    s += '<path d="M0 262 C110 246 240 256 400 244 L400 400 L0 400 Z" fill="#DCE7F0"/>'
+    for x, y, e in [(62, 286, .95), (112, 280, .8), (156, 285, 1), (206, 280, .85), (252, 284, 1), (300, 279, .85), (342, 283, .95)]:
+        s += grand_sapin(x, y, e, '#5E8F5A', True, '#4B7A4A')
+    s += '<path d="M0 304 C120 292 250 300 400 288 L400 400 L0 400 Z" fill="#FFFFFF" stroke="#C9D6E3" stroke-width="2"/>'
+    for x, y, e in devant:
+        s += f'<ellipse cx="{x}" cy="{y}" rx="{26 * e:.0f}" ry="4" fill="#C9D6E3"/>' + grand_sapin(x, y, e)
+    return s
+
+
+def costume_sapin(enfant=False):
+    """Déguisement de sapin de papa (ou de fiston si enfant=True), dans son repère, à ajouter après lui :
+    chapeau pointu à deux étages et branches du cou aux genoux ; le visage, les mains levées et les pieds dépassent."""
+    if enfant:
+        corps, col, chapeau, etoile = [(38, 69, 29)], (30.5, 53, 11, 25), [(-20, 7, 21), (-36, -8, 14)], -37
+    else:
+        corps, col, chapeau, etoile = [(44, 85, 41)], (34, 62, 14, 35), [(-30, 1, 25), (-48, -16, 16)], -49
+    s = ''.join(_etage_sapin(h, b, l, '#2F6B1E') for h, b, l in corps)
+    # étage du haut sans pointe, posé sur les épaules pour ne pas cacher le visage
+    h, b, e, l = col
+    s += (f'<path d="M{-e} {h} Q0 {h + 5} {e} {h} Q{e + 4} {h + (b - h) * .6:.1f} {l} {b} Q{l * .5:.1f} {b + 3.5} 0 {b + 1.5} Q{-l * .5:.1f} {b + 3.5} {-l} {b} '
+          f'Q{-e - 4} {h + (b - h) * .6:.1f} {-e} {h} Z" fill="#2F6B1E" stroke="#1F4A14" stroke-width="1" stroke-linejoin="round"/>')
+    for k in (1, -1):
+        s += f'<path d="M{k * l} {b} Q{k * l * .78:.1f} {b - 5} {k * l * .66:.1f} {b - 10} Q{k * l * .6:.1f} {b - 3} {k * l * .7:.1f} {b - 1} Q{k * l * .86:.1f} {b + 1.5} {k * l} {b} Z" fill="#FFFFFF"/>'
+    s += ''.join(_etage_sapin(h, b, l, '#2F6B1E') for h, b, l in chapeau)
+    return s + (f'<path transform="translate(0,{etoile - 1})" d="M0 -6 l2.4 5 5.4 .4 -4.2 3.4 1.3 5.2 -4.9 -3 -4.9 3 1.3 -5.2 -4.2 -3.4 5.4 -.4 Z" fill="#F5C542" stroke="#B5862A" stroke-width=".7"/>')
+
+
+def sanglier_sapin(s=.56):
+    """Sanglier déguisé en sapin, dans son repère (tourné vers la gauche, pattes à y=1) : seuls son groin,
+    son œil et ses pattes dépassent des branches. Hauteur totale ≈ 4 + 100 × s."""
+    return sanglier() + grand_sapin(3.5, -1, s, tronc=False)
+
+
+def ecran_tel(x, y, w, titre, valeur, couleur, vers):
+    """Comme ecran(), avec une pointe vers le téléphone en (vx, vy)."""
+    vx, vy = vers
+    bx = min(max(vx, x + 18), x + w - 18)
+    return (f'<path d="M{bx - 8} {y + 56} L{vx} {vy} L{bx + 8} {y + 56} Z" fill="#fff" stroke="{SOMBRE}" stroke-width="2" stroke-linejoin="round"/>'
+            + ecran(x, y, w, titre, valeur, couleur)
+            + f'<path d="M{bx - 6.5} {y + 55} L{bx + 6.5} {y + 55} L{bx + 5.5} {y + 60} L{bx - 5.5} {y + 60} Z" fill="#fff"/>')
