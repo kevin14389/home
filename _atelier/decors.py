@@ -874,3 +874,83 @@ def ecran_tel(x, y, w, titre, valeur, couleur, vers):
     return (f'<path d="M{bx - 8} {y + 56} L{vx} {vy} L{bx + 8} {y + 56} Z" fill="#fff" stroke="{SOMBRE}" stroke-width="2" stroke-linejoin="round"/>'
             + ecran(x, y, w, titre, valeur, couleur)
             + f'<path d="M{bx - 6.5} {y + 55} L{bx + 6.5} {y + 55} L{bx + 5.5} {y + 60} L{bx - 5.5} {y + 60} Z" fill="#fff"/>')
+
+
+# ------------------------------------------------------------ Dimanche de l'Avent (ajoutés le 2026-12-20)
+def couronne_avent(x, y, s=1, allumees=4, fumee=False):
+    """Couronne de l'Avent à quatre bougies rouges, posée en (x, y) (dessous), environ 96 × 74 à s=1 (flammes comprises).
+    De gauche à droite, de la plus usée à la plus neuve. allumees : nombre de bougies allumées, en partant de la gauche.
+    fumee=True : un filet de fumée au-dessus des bougies éteintes. Mèche de la 4e bougie vers (x + 33 × s, y - 53 × s)."""
+    bougies = [(-33, -13, 15), (-11.5, -17, 21), (11.5, -17, 28), (33, -13, 36)]   # x, pied, hauteur
+    c = ('<ellipse cx="0" cy="-1" rx="44" ry="3.5" fill="#000" opacity=".15"/>'
+         '<ellipse cx="0" cy="-12" rx="40" ry="9" fill="none" stroke="#24541A" stroke-width="12"/>')
+    for i, (bx, pied, h) in enumerate(bougies):
+        haut = pied - h
+        c += (f'<rect x="{bx - 5}" y="{haut}" width="10" height="{h + 6}" rx="1.5" fill="#D7372B"/>'
+              f'<rect x="{bx - 3.4}" y="{haut + 2}" width="2" height="{h - 1}" rx="1" fill="#F08A7E" opacity=".8"/>'
+              f'<ellipse cx="{bx}" cy="{haut + .6}" rx="5" ry="1.6" fill="#F08A7E"/>'
+              f'<path d="M{bx} {haut} L{bx} {haut - 4}" stroke="#2C2C2A" stroke-width="1.2" stroke-linecap="round"/>')
+        if i < allumees:
+            c += (f'<circle class="bulb" cx="{bx}" cy="{haut - 8}" r="12" fill="#FAC775" fill-opacity=".45" style="animation-delay:{i * .4:.1f}s"/>'
+                  f'<path d="M{bx} {haut - 16} Q{bx + 5.4} {haut - 7} {bx} {haut - 2} Q{bx - 5.4} {haut - 7} {bx} {haut - 16} Z" fill="#F59A2E"/>'
+                  f'<path d="M{bx} {haut - 10.5} Q{bx + 2.6} {haut - 5.5} {bx} {haut - 2.6} Q{bx - 2.6} {haut - 5.5} {bx} {haut - 10.5} Z" fill="#FFF1B8"/>')
+        elif fumee:
+            c += (f'<path d="M{bx} {haut - 6} q-4 -5 0 -10 q4 -5 0 -10 q-3 -4 0 -8" stroke="#A3A6A8" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/>')
+    # branches de sapin devant, en touffes, puis boules et nœud
+    import math
+    for k in range(13):
+        a = math.pi * (k / 12)
+        px, py = -43 * math.cos(a), -12 + 9 * math.sin(a)
+        vert = '#2F6B1E' if k % 2 else '#3B7D28'
+        c += f'<path d="M{px - 8:.1f} {py + 3:.1f} L{px - 5:.1f} {py - 6:.1f} L{px - 1.5:.1f} {py - 1:.1f} L{px + 1.5:.1f} {py - 7:.1f} L{px + 4:.1f} {py - 1:.1f} L{px + 7.5:.1f} {py - 5:.1f} L{px + 8:.1f} {py + 4:.1f} Z" fill="{vert}"/>'
+    c += ''.join(f'<circle cx="{bx}" cy="{by}" r="3.1" fill="{col}"/><circle cx="{bx - 1}" cy="{by - 1}" r=".9" fill="#fff" opacity=".7"/>'
+                 for bx, by, col in [(-37, -7, '#F5C542'), (-20, -3.4, '#F7F5EF'), (20, -3.4, '#F7F5EF'), (37, -7, '#F5C542')])
+    c += ('<path d="M0 -4 L-11 -10 L-11 1 Z M0 -4 L11 -10 L11 1 Z" fill="#D7372B" stroke="#8E1F17" stroke-width=".7" stroke-linejoin="round"/>'
+          '<circle cx="0" cy="-4.4" r="2.8" fill="#B3261E"/>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def allumette(x0, y0, x1, y1):
+    """Grande allumette allumée, tenue en (x0, y0), avec la flamme en (x1, y1)."""
+    return (f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{y1}" stroke="#8A5A2B" stroke-width="4.2" stroke-linecap="round"/>'
+            f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{y1}" stroke="#E2C27E" stroke-width="2.6" stroke-linecap="round"/>'
+            f'<circle class="bulb" cx="{x1}" cy="{y1 - 4}" r="12" fill="#FAC775" fill-opacity=".5"/>'
+            f'<path d="M{x1} {y1 - 14} Q{x1 + 6} {y1 - 3} {x1} {y1 + 2} Q{x1 - 6} {y1 - 3} {x1} {y1 - 14} Z" fill="#F59A2E"/>'
+            f'<path d="M{x1} {y1 - 8} Q{x1 + 3} {y1 - 2} {x1} {y1 + 1} Q{x1 - 3} {y1 - 2} {x1} {y1 - 8} Z" fill="#FFF1B8"/>')
+
+
+def joues_gonflees(souffle=False):
+    """Joues gonflées de fiston, dans son repère, à ajouter après fiston(bouche='plate').
+    souffle=False : il a pris une grande inspiration ; souffle=True : il souffle, la bouche en rond."""
+    c = (f'<ellipse cx="0" cy="22.3" rx="5.5" ry="2.8" fill="{PEAU}"/>'
+         '<circle cx="-9" cy="21.5" r="4.6" fill="#F0998A" opacity=".75"/><circle cx="9" cy="21.5" r="4.6" fill="#F0998A" opacity=".75"/>')
+    if souffle:
+        return c + '<ellipse cx="0" cy="23" rx="2.6" ry="2.9" fill="#8A3A2A" stroke="#C97B68" stroke-width="1"/>'
+    return c + '<path d="M-2.6 22.2 Q0 23.8 2.6 22.2" stroke="#8A4B2E" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+
+
+def rafale(x0, y0, x1, y1, n=4, couleur='#7FB2DD'):
+    """Traits de vent de (x0, y0) vers (x1, y1), qui s'écartent un peu, avec une petite boucle au bout."""
+    s = ''
+    for i in range(n):
+        e = (i - (n - 1) / 2)
+        ya, yb = y0 + e * 4, y1 + e * 17
+        xb = x1 - abs(e) * 9
+        s += (f'<path d="M{x0 + 4} {ya:.1f} Q{(x0 + xb) / 2:.1f} {(ya + yb) / 2 + 5:.1f} {xb:.1f} {yb:.1f} q9 -3 6 -9 q-5 -5 -8 1" '
+              f'stroke="{couleur}" stroke-width="2.6" fill="none" stroke-linecap="round"/>')
+    return s
+
+
+def gateau(x, y, s=1):
+    """Gâteau à deux étages aux glands, posé en (x, y) (dessous), sur son plat, environ 76 × 72 à s=1."""
+    def gland(gx, gy, e):
+        return (f'<g transform="translate({gx},{gy}) scale({e})"><ellipse cx="0" cy="3" rx="6.5" ry="8.5" fill="#B5762A"/>'
+                '<path d="M-8 -1 Q0 -11 8 -1 Z" fill="#633806"/><path d="M0 -6 L1.5 -11" stroke="#633806" stroke-width="2" stroke-linecap="round"/></g>')
+    c = ('<ellipse cx="0" cy="-2" rx="38" ry="4" fill="#C9C6BD"/><ellipse cx="0" cy="-3.6" rx="38" ry="3.6" fill="#F7F5EF"/>'
+         '<rect x="-30" y="-28" width="60" height="24" rx="4" fill="#8A4B2E"/><rect x="-30" y="-17" width="60" height="4" fill="#F3DDB8"/>'
+         '<path d="M-30 -22 L-30 -26 Q-30 -30 -25 -30 L25 -30 Q30 -30 30 -26 L30 -22 Q25 -15 20 -22 Q15 -14 10 -22 Q5 -16 0 -22 Q-5 -14 -10 -22 Q-15 -16 -20 -22 Q-25 -15 -30 -22 Z" fill="#FFF6EA"/>'
+         '<rect x="-19" y="-48" width="38" height="20" rx="4" fill="#8A4B2E"/>'
+         '<path d="M-19 -43 L-19 -47 Q-19 -51 -14 -51 L14 -51 Q19 -51 19 -47 L19 -43 Q14 -36 9.5 -43 Q5 -37 0 -43 Q-5 -36 -9.5 -43 Q-14 -37 -19 -43 Z" fill="#F6B5C0"/>'
+         + gland(0, -59, .95) + gland(-24.5, -33, .5) + gland(24.5, -33, .5)
+         + ''.join(f'<circle cx="{dx}" cy="-9" r="1.8" fill="{col}"/>' for dx, col in [(-22, '#F5C542'), (-11, '#E8473F'), (0, '#5CC98A'), (11, '#4FA3E0'), (22, '#F5C542')]))
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
