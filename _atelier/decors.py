@@ -954,3 +954,129 @@ def gateau(x, y, s=1):
          + gland(0, -59, .95) + gland(-24.5, -33, .5) + gland(24.5, -33, .5)
          + ''.join(f'<circle cx="{dx}" cy="-9" r="1.8" fill="{col}"/>' for dx, col in [(-22, '#F5C542'), (-11, '#E8473F'), (0, '#5CC98A'), (11, '#4FA3E0'), (22, '#F5C542')]))
     return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+# ------------------------------------------------------------ Saint-Thomas, dehors le soir (ajoutés le 2026-12-21)
+def facade_nuit(x0, x1, toit=122, sol=346):
+    """Mur en bardage de la maison, le soir, vu de l'extérieur, de x0 à x1, avec le bord du toit enneigé en y=toit."""
+    return (f'<rect x="{x0}" y="{toit}" width="{x1 - x0}" height="{sol - toit}" fill="url(#cladN)"/>'
+            f'<rect x="{x0}" y="{sol - 14}" width="{x1 - x0}" height="14" fill="#5F5E5A"/>'
+            f'<rect x="{x0 - 12}" y="{toit - 8}" width="{x1 - x0 + 24}" height="12" fill="#2C2C2A"/>'
+            f'<path d="M{x0 - 14} {toit - 6} Q{x0 - 12} {toit - 20} {x0 + 6} {toit - 20} L{x1 + 14} {toit - 20} L{x1 + 14} {toit - 6} Z" fill="#F7F5EF"/>')
+
+
+def porte_fermee(x, y=190, w=82, sol=346, couleur='#3F5E4B'):
+    """Porte d'entrée fermée vue de l'extérieur, coin haut gauche en (x, y), avec sa serrure connectée (voyant rouge)
+    et une couronne de sapin. Poignée vers (x + w - 13, y + 88)."""
+    import math
+    cx, cy = x + w / 2, y + 40
+    feuilles = ''.join(f'<circle cx="{cx + 15 * math.cos(k * math.pi / 6):.1f}" cy="{cy + 15 * math.sin(k * math.pi / 6):.1f}" r="5.4" fill="{"#2F6B1E" if k % 2 else "#4C8F38"}"/>' for k in range(12))
+    boules = ''.join(f'<circle cx="{cx + 15 * math.cos(a):.1f}" cy="{cy + 15 * math.sin(a):.1f}" r="2.3" fill="#E8473F"/>' for a in (.4, 1.9, 3.5, 5.1))
+    return (f'<rect x="{x - 7}" y="{y - 7}" width="{w + 14}" height="{sol - y + 7}" fill="#F7F5EF"/>'
+            f'<rect x="{x}" y="{y}" width="{w}" height="{sol - y}" fill="{couleur}"/>'
+            f'<rect x="{x + 10}" y="{y + 84}" width="{w - 34}" height="{sol - y - 98}" rx="2" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2"/>'
+            + feuilles + boules +
+            f'<rect x="{x + w - 18}" y="{y + 70}" width="11" height="30" rx="3" fill="#2C2C2A"/><circle cx="{x + w - 12.5}" cy="{y + 76}" r="2.2" fill="#FF5A4F"/>'
+            f'<path d="M{x + w - 12.5} {y + 90} L{x + w - 27} {y + 90}" stroke="#D3D1C7" stroke-width="4.5" stroke-linecap="round"/>'
+            f'<rect x="{x - 10}" y="{sol - 4}" width="{w + 20}" height="8" rx="2" fill="#888780"/>')
+
+
+def fenetre_soir(x, y, w, h, contenu='', croisillon=False):
+    """Fenêtre éclairée vue de l'extérieur, vitrage de w × h, coin haut gauche en (x, y), appui enneigé.
+    contenu : dessin derrière la vitre (il est coupé au bord du vitrage)."""
+    ident = f'vitre{int(x)}-{int(y)}'
+    s = (f'<defs><clipPath id="{ident}"><rect x="{x}" y="{y}" width="{w}" height="{h}"/></clipPath></defs>'
+         f'<rect x="{x - 14}" y="{y - 14}" width="{w + 28}" height="{h + 28}" rx="10" fill="#FAC775" opacity=".22"/>'
+         f'<rect x="{x - 7}" y="{y - 7}" width="{w + 14}" height="{h + 14}" rx="3" fill="#F7F5EF"/>'
+         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#FBE3AE"/>'
+         f'<g clip-path="url(#{ident})">{contenu}</g>')
+    if croisillon:
+        s += f'<path d="M{x + w / 2} {y} L{x + w / 2} {y + h}" stroke="#F7F5EF" stroke-width="4"/>'
+    return s + (f'<rect x="{x - 12}" y="{y + h + 5}" width="{w + 24}" height="6" rx="2" fill="#B4B2A9"/>'
+                f'<path d="M{x - 12} {y + h + 6} Q{x - 10} {y + h - 1} {x + w * .3} {y + h + 1} Q{x + w * .7} {y + h - 3} {x + w + 12} {y + h + 6} Z" fill="#FFFFFF"/>')
+
+
+def gaufre(x, y, s=1):
+    """Gaufre au sucre centrée en (x, y), environ 34 × 26 à s=1."""
+    c = '<rect x="-17" y="-13" width="34" height="26" rx="5" fill="#D9963A" stroke="#8A5A2B" stroke-width="1.5"/>'
+    c += ''.join(f'<rect x="{-13.5 + 7 * i}" y="{-10 + 7 * j}" width="5.2" height="5.2" rx="1" fill="#A9691F"/>' for i in range(4) for j in range(3))
+    c += ''.join(f'<circle cx="{a}" cy="{b}" r="1" fill="#fff"/>' for a, b in [(-9, -6), (-2, 1), (5, -5), (11, 3), (-12, 7), (3, 9), (12, -9)])
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def gland(x, y, s=1):
+    """Gland centré en (x, y), environ 16 × 22 à s=1."""
+    return (f'<g transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="3" rx="6.5" ry="8.5" fill="#B5762A"/>'
+            '<path d="M-8 -1 Q0 -11 8 -1 Z" fill="#633806"/><path d="M0 -6 L1.5 -11" stroke="#633806" stroke-width="2" stroke-linecap="round"/></g>')
+
+
+def affiche(x, y, w, h, texte, taille=16, dessin='', angle=0):
+    """Feuille écrite au feutre, coin haut gauche en (x, y) : texte en haut, dessin (SVG déjà placé) dessous."""
+    police = "'Comic Sans MS','Chalkboard SE','Segoe Print',cursive"
+    return (f'<g transform="rotate({angle} {x + w / 2} {y + h / 2})"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="#FFFDF6" stroke="#8E8B82" stroke-width="1.4"/>'
+            f'<text x="{x + w / 2}" y="{y + taille + 4}" text-anchor="middle" font-family="{police}" font-size="{taille}" font-weight="700" fill="#C0392B">{texte}</text>{dessin}</g>')
+
+
+def buche(x, y, r=9, l=0):
+    """Une bûche : le bout rond en (x, y), et le rondin qui part vers la droite sur une longueur l."""
+    return ((f'<rect x="{x}" y="{y - r}" width="{l}" height="{2 * r}" rx="{r * .6:.1f}" fill="#6B4423"/>' if l else '')
+            + f'<circle cx="{x}" cy="{y}" r="{r}" fill="#E2B878" stroke="#6B4423" stroke-width="{r * .24:.1f}"/>'
+            f'<circle cx="{x}" cy="{y}" r="{r * .5:.1f}" fill="none" stroke="#B5762A" stroke-width="{r * .13:.1f}"/>')
+
+
+def tas_buches(x, y, s=1):
+    """Petit tas de trois bûches posé en (x, y) (dessous), environ 60 × 34 à s=1."""
+    return f'<g transform="translate({x},{y}) scale({s})">{buche(-20, -9, 9, 40)}{buche(-2, -9, 9, 34)}{buche(-11, -24, 9, 38)}</g>'
+
+
+def brassee_buches():
+    """Brassée de bûches portée par papa (bras_d='bas', bras_g='bas'), dans son repère, à ajouter après lui."""
+    return (buche(-29, 62, 6.5, 62) + buche(-24, 50.5, 6.5, 52)
+            + f'<circle cx="-28" cy="69" r="4.8" fill="{PEAU}"/><circle cx="28" cy="69" r="4.8" fill="{PEAU}"/>')
+
+
+def marcassin(rit=False):
+    """Tête et épaules d'un marcassin rayé vu de face, centré en (0, 0), environ 30 × 40."""
+    c = ('<path d="M-14 30 Q-15 8 0 8 Q15 8 14 30 Z" fill="#8C6239"/>'
+         '<path d="M-9 12 L-10 30 M-3.4 10 L-3.8 30 M3.4 10 L3.8 30 M9 12 L10 30" stroke="#E2C27E" stroke-width="2.2"/>'
+         '<path d="M-11 -7 L-14.5 -17 L-4 -11.5 Z M11 -7 L14.5 -17 L4 -11.5 Z" fill="#6B4423"/>'
+         '<ellipse cx="0" cy="0" rx="13" ry="12.5" fill="#A07444"/>'
+         '<path d="M-3.6 -12 L-2.8 -5 M3.6 -12 L2.8 -5 M0 -12.4 L0 -6" stroke="#E2C27E" stroke-width="1.7" stroke-linecap="round"/>'
+         '<ellipse cx="0" cy="4" rx="6" ry="4.4" fill="#D9A78A"/><circle cx="-2" cy="4" r="1.1" fill="#6B4423"/><circle cx="2" cy="4" r="1.1" fill="#6B4423"/>')
+    if rit:
+        c += ('<path d="M-8 -1.5 Q-6 -4.4 -4 -1.5 M4 -1.5 Q6 -4.4 8 -1.5" stroke="#2C2C2A" stroke-width="1.5" fill="none" stroke-linecap="round"/>'
+              '<path d="M-4 9 Q0 14.5 4 9 Z" fill="#8A3A2A"/>')
+    else:
+        c += '<circle cx="-6" cy="-2.4" r="1.7" fill="#2C2C2A"/><circle cx="6" cy="-2.4" r="1.7" fill="#2C2C2A"/><path d="M-3 9.6 Q0 11.4 3 9.6" stroke="#6B4423" stroke-width="1.1" fill="none"/>'
+    return c
+
+
+def ecole_foret(x, y, affichette=''):
+    """L'école des marcassins : cabane en rondins, pied au centre en (x, y), environ 128 × 170, avec trois élèves
+    hilares à la fenêtre (vitrage de x - 46 à x + 46, de y - 92 à y - 46). affichette : dessin collé sous la fenêtre."""
+    s = ''.join(f'<rect x="{x - 58}" y="{y - 104 + 13 * i}" width="116" height="13" rx="6" fill="{"#7A5230" if i % 2 else "#6B4423"}" stroke="#4A2E16" stroke-width="1"/>' for i in range(8))
+    s += (f'<path d="M{x - 58} {y - 103} L{x} {y - 146} L{x + 58} {y - 103} Z" fill="#7A5230" stroke="#4A2E16" stroke-width="1"/>'
+          f'<path d="M{x - 70} {y - 96} L{x} {y - 149} L{x + 70} {y - 96}" stroke="#4A2E16" stroke-width="8" fill="none" stroke-linejoin="round"/>'
+          f'<path d="M{x - 71} {y - 101} L{x} {y - 155} L{x + 71} {y - 101}" stroke="#F7F5EF" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
+          f'<rect x="{x - 29}" y="{y - 126}" width="58" height="20" rx="3" fill="#F3DDB8" stroke="#4A2E16" stroke-width="1.5"/>'
+          f'<text x="{x}" y="{y - 111}" text-anchor="middle" font-family="{POLICE_BULLE}" font-size="13.5" font-weight="800" fill="#3A2412">ÉCOLE</text>')
+    eleves = g(marcassin(True), x - 30, y - 66, 1.05) + g(marcassin(True), x + 30, y - 66, 1.05) + g(marcassin(True), x, y - 70, 1.1)
+    return s + fenetre_soir(x - 46, y - 92, 92, 46, eleves) + affichette
+
+
+def sanglier_maitre():
+    """Tenue de maître d'école du sanglier, dans son repère (tourné vers la gauche), à ajouter après lui :
+    lunettes rondes, nœud papillon et crayon rouge derrière l'oreille."""
+    return ('<path d="M-14.4 -15 L-8.5 -18" stroke="#F5C542" stroke-width="1.1" stroke-linecap="round"/>'
+            '<circle cx="-18.4" cy="-13.6" r="4" fill="#FFFFFF" fill-opacity=".25" stroke="#F5C542" stroke-width="1.2"/>'
+            '<path d="M-22.2 -14.4 L-24.4 -13" stroke="#F5C542" stroke-width="1.1" stroke-linecap="round"/>'
+            '<path d="M-5.5 -21.5 L-15.5 -25" stroke="#E8473F" stroke-width="1.7" stroke-linecap="round"/><path d="M-15.5 -25 L-17.6 -25.7" stroke="#F3DDB8" stroke-width="1.3" stroke-linecap="round"/>'
+            '<path d="M-10 -4.6 L-14.6 -7.4 L-14.6 -1.8 Z M-10 -4.6 L-5.4 -7.4 L-5.4 -1.8 Z" fill="#E8473F" stroke="#8E1F17" stroke-width=".5" stroke-linejoin="round"/><circle cx="-10" cy="-4.6" r="1.4" fill="#B3261E"/>')
+
+
+def cartable(x, y, s=1, couleur='#A0522D'):
+    """Cartable d'école posé en (x, y) (dessous), environ 44 × 38 à s=1."""
+    return (f'<g transform="translate({x},{y}) scale({s})"><path d="M-7 -30 Q0 -38 7 -30" stroke="#5A2D14" stroke-width="3" fill="none"/>'
+            f'<rect x="-22" y="-30" width="44" height="30" rx="4" fill="{couleur}" stroke="#5A2D14" stroke-width="1.4"/>'
+            '<path d="M-22 -26 Q-22 -30 -18 -30 L18 -30 Q22 -30 22 -26 L22 -15 L-22 -15 Z" fill="#8A4320" stroke="#5A2D14" stroke-width="1.2"/>'
+            '<rect x="-14" y="-18" width="5" height="8" rx="1" fill="#F5C542"/><rect x="9" y="-18" width="5" height="8" rx="1" fill="#F5C542"/></g>')
