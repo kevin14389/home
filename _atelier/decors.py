@@ -1080,3 +1080,70 @@ def cartable(x, y, s=1, couleur='#A0522D'):
             f'<rect x="-22" y="-30" width="44" height="30" rx="4" fill="{couleur}" stroke="#5A2D14" stroke-width="1.4"/>'
             '<path d="M-22 -26 Q-22 -30 -18 -30 L18 -30 Q22 -30 22 -26 L22 -15 L-22 -15 Z" fill="#8A4320" stroke="#5A2D14" stroke-width="1.2"/>'
             '<rect x="-14" y="-18" width="5" height="8" rx="1" fill="#F5C542"/><rect x="9" y="-18" width="5" height="8" rx="1" fill="#F5C542"/></g>')
+
+
+# ------------------------------------------------------------ Journée de l'échange de biscuits (ajoutés le 2026-12-22)
+PATE, PATE_BORD, CHOCO = '#E0A456', '#A9691F', '#5A3317'
+
+
+def _croque(ident, morsures, contenu):
+    """Retire des morceaux ronds (x, y, r) à un biscuit, dans son repère : la trace d'un coup de dent."""
+    trous = ''.join(f'<circle cx="{mx}" cy="{my}" r="{r}" fill="#000"/>' for mx, my, r in morsures)
+    return (f'<defs><mask id="{ident}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="120" height="120">'
+            f'<rect x="-60" y="-60" width="120" height="120" fill="#fff"/>{trous}</mask></defs>'
+            f'<g mask="url(#{ident})">{contenu}</g>')
+
+
+def biscuit_papa(x, y, s=1, croque=False):
+    """Biscuit en forme de tête de papa, centré en (x, y), environ 26 × 26 à s=1 : cheveux et barbe en chocolat,
+    yeux et sourire en glaçage. croque=True : un coup de dent en haut à droite, et quelques miettes."""
+    c = (f'<circle cx="0" cy="0" r="12.5" fill="{PATE}" stroke="{PATE_BORD}" stroke-width="1.3"/>'
+         f'<path d="M-11.6 -2.5 C-12.2 -10.5 -6 -12.6 0 -12.6 C6 -12.6 12.2 -10.5 11.6 -2.5 C8.5 -6.4 4.5 -7.4 0 -7.4 C-4.5 -7.4 -8.5 -6.4 -11.6 -2.5 Z" fill="{CHOCO}"/>'
+         f'<path d="M-11.8 1.6 C-11.4 8.6 -6 12.2 0 12.2 C6 12.2 11.4 8.6 11.8 1.6 C9 6.2 5 8 0 8 C-5 8 -9 6.2 -11.8 1.6 Z" fill="{CHOCO}"/>'
+         '<circle cx="-4.4" cy="-1.6" r="1.9" fill="#FFFFFF"/><circle cx="4.4" cy="-1.6" r="1.9" fill="#FFFFFF"/>'
+         f'<circle cx="-4.4" cy="-1.4" r=".9" fill="{CHOCO}"/><circle cx="4.4" cy="-1.4" r=".9" fill="{CHOCO}"/>'
+         '<path d="M-3.6 3.4 Q0 6.4 3.6 3.4" stroke="#FFFFFF" stroke-width="1.5" fill="none" stroke-linecap="round"/>'
+         '<circle cx="-8" cy="2.4" r="1.4" fill="#F0998A" opacity=".8"/><circle cx="8" cy="2.4" r="1.4" fill="#F0998A" opacity=".8"/>')
+    if croque:
+        c = _croque(f'crp{int(x)}-{int(y)}', [(10, -9, 5), (13.5, -3, 4.2), (5.5, -12.5, 4)], c)
+        c += f'<circle cx="15.5" cy="-11" r="1.1" fill="{PATE}"/><circle cx="18" cy="-5" r=".9" fill="{PATE}"/><circle cx="14" cy="-15" r=".8" fill="{CHOCO}"/>'
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def biscuit_sanglier(x, y, s=1, croque=False, sx=None):
+    """Biscuit découpé en forme de sanglier (tourné vers la gauche), centré en (x, y), environ 40 × 23 à s=1,
+    avec œil en pépite et rayure de glaçage. sx=-s : tourné vers la droite. croque=True : il lui manque l'arrière."""
+    sx = s if sx is None else sx
+    k = .8
+    silhouette = (f'<g transform="translate(-5,-12.5) scale(1.09) translate(5,12.5)">{sanglier(couleur=PATE_BORD)}</g>'
+                  + sanglier(couleur=PATE)
+                  + '<path d="M-7 -15.5 l2.2 -2 2.2 2 2.2 -2 2.2 2 2.2 -2 2.2 2 2.2 -2 2.2 2" stroke="#FFFFFF" stroke-width="1.3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
+                  '<circle cx="-2" cy="-8.5" r="1" fill="#FFFFFF"/><circle cx="5" cy="-7.5" r="1" fill="#FFFFFF"/><circle cx="11" cy="-10" r="1" fill="#FFFFFF"/>')
+    if croque:
+        silhouette = _croque(f'crs{int(x)}-{int(y)}', [(15, -16, 6), (19, -9, 5.5), (12, -4, 4.5)], silhouette)
+    return f'<g transform="translate({x},{y}) scale({sx * k},{s * k}) translate(5,12.5)">{silhouette}</g>'
+
+
+def assiette_biscuits(x, y, s=1, forme='sanglier', croque=0, vapeur=False):
+    """Assiette de biscuits posée en (x, y) (dessous), environ 84 × 40 à s=1. forme : 'sanglier' (4 biscuits)
+    ou 'papa' (5 biscuits). croque : nombre de biscuits du rang de devant déjà entamés, en partant de la droite. vapeur=True : tout chauds."""
+    c = (f'<ellipse cx="0" cy="-1" rx="42" ry="5" fill="#000" opacity=".12"/>'
+         '<ellipse cx="0" cy="-4" rx="41" ry="6" fill="#F7F5EF" stroke="#C9C6BD" stroke-width="1.5"/>'
+         '<ellipse cx="0" cy="-5" rx="28" ry="3.2" fill="none" stroke="#E2DED3" stroke-width="1.2"/>')
+    if forme == 'papa':
+        dos, devant = [(-22, -21), (0, -24), (22, -21)], [(-11, -11), (11, -11)]
+        dessin = lambda bx, by, cr: biscuit_papa(bx, by, 1, cr)
+    else:
+        dos, devant = [(-14, -23), (17, -24)], [(-18, -11.5), (16, -11)]
+        dessin = lambda bx, by, cr: biscuit_sanglier(bx, by, 1, cr)
+    c += ''.join(dessin(bx, by, False) for bx, by in dos)
+    c += ''.join(dessin(bx, by, i >= len(devant) - croque) for i, (bx, by) in enumerate(devant))
+    if vapeur:
+        c += ''.join(f'<path d="M{vx} -36 q-4 -5 0 -10 q4 -5 0 -10" stroke="#B4B2A9" stroke-width="1.6" fill="none" stroke-linecap="round"/>' for vx in (-18, 0, 18))
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def miettes(x, y, s=1):
+    """Quelques miettes de biscuit qui volent autour de (x, y)."""
+    pts = [(-8, -4, 1.6), (6, -7, 1.3), (10, 3, 1.5), (-4, 6, 1.1), (-12, 4, 1), (2, -12, 1)]
+    return f'<g transform="translate({x},{y}) scale({s})">' + ''.join(f'<circle cx="{a}" cy="{b}" r="{r}" fill="{PATE}" stroke="{PATE_BORD}" stroke-width=".4"/>' for a, b, r in pts) + '</g>'
