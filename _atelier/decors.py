@@ -1147,3 +1147,109 @@ def miettes(x, y, s=1):
     """Quelques miettes de biscuit qui volent autour de (x, y)."""
     pts = [(-8, -4, 1.6), (6, -7, 1.3), (10, 3, 1.5), (-4, 6, 1.1), (-12, 4, 1), (2, -12, 1)]
     return f'<g transform="translate({x},{y}) scale({s})">' + ''.join(f'<circle cx="{a}" cy="{b}" r="{r}" fill="{PATE}" stroke="{PATE_BORD}" stroke-width=".4"/>' for a, b, r in pts) + '</g>'
+
+
+# ------------------------------------------------------------ Nuit des radis et caméra de la terrasse (ajoutés le 2026-12-23)
+RADIS, RADIS_CLAIR, CHAIR_RADIS, FANE = '#D9365A', '#F07A92', '#F7EDEA', '#5C9A2E'
+
+
+def radis(x, y, s=1, angle=0):
+    """Un radis rond centré en (x, y), avec sa petite racine blanche en bas et ses fanes en haut, environ 14 × 30 à s=1."""
+    c = (f'<path d="M-1 -6 C-6 -14 -9 -19 -7 -23 C-3 -20 -1 -13 0 -6 Z M1 -6 C4 -15 8 -19 11 -19 C10 -13 5 -9 1 -5 Z" fill="{FANE}"/>'
+         f'<path d="M0 5 Q1 9 -.5 12" stroke="{CHAIR_RADIS}" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
+         f'<ellipse cx="0" cy="0" rx="7" ry="6.5" fill="{RADIS}"/>'
+         f'<path d="M-4.5 4 Q0 7.5 4.5 4 Q2 7 0 7 Q-2 7 -4.5 4 Z" fill="{CHAIR_RADIS}"/>'
+         f'<ellipse cx="-2.6" cy="-2.6" rx="2.2" ry="1.3" fill="{RADIS_CLAIR}" opacity=".8"/>')
+    return f'<g transform="translate({x},{y}) rotate({angle}) scale({s})">{c}</g>'
+
+
+def bol_radis(x, y, s=1, couleur='#4FA3E0'):
+    """Bol rempli de radis, posé en (x, y) (dessous), environ 72 × 58 à s=1 (fanes comprises)."""
+    c = ''.join(radis(rx, ry, 1, a) for rx, ry, a in [(-20, -24, -18), (19, -25, 16), (-7, -29, -6), (8, -28, 8), (0, -22, 0)])
+    c += (f'<ellipse cx="0" cy="-21" rx="35" ry="5" fill="#2C6FA8"/>'
+          f'<path d="M-35 -21 Q-33 0 0 0 Q33 0 35 -21 Q20 -15 0 -15 Q-20 -15 -35 -21 Z" fill="{couleur}"/>'
+          '<path d="M-27 -12 Q-14 -6 0 -6" stroke="#fff" stroke-width="2" fill="none" opacity=".45" stroke-linecap="round"/>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def radis_sanglier(x, y, s=1, sx=None):
+    """Radis sculpté en forme de sanglier, tourné vers la gauche, pattes posées en (x, y), environ 44 × 42 à s=1 :
+    groin et défenses taillés dans la chair blanche, œil en grain de poivre, fanes en guise de crinière,
+    petite racine en queue en tire-bouchon. sx=-s : tourné vers la droite."""
+    sx = s if sx is None else sx
+    c = (f'<path d="M3 -23 C1 -32 5 -40 9 -42 C11 -35 8 -28 6 -22 Z" fill="{FANE}"/>'
+         f'<path d="M7 -22 C9 -30 15 -35 21 -34 C19 -28 14 -24 10 -20 Z" fill="#4E8A25"/>'
+         f'<path d="M0 -23 C-4 -30 -3 -36 0 -39 C3 -34 3 -28 2.5 -23 Z" fill="#6DAA3A"/>'
+         f'<path d="M15 -14 q6 -1 5.5 4 q-.6 3.4 -4 1.4" stroke="{CHAIR_RADIS}" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
+         + ''.join(f'<rect x="{px}" y="-7" width="3.2" height="7" rx="1" fill="{CHAIR_RADIS}" stroke="#E2C9C4" stroke-width=".5"/>' for px in (-10, -4, 3, 9))
+         + f'<ellipse cx="1" cy="-14" rx="15" ry="10" fill="{RADIS}"/>'
+         f'<ellipse cx="-2" cy="-19.5" rx="7" ry="2.8" fill="{RADIS_CLAIR}" opacity=".7"/>'
+         f'<path d="M-6 -22.5 L-3 -30 L0 -22.5 Z" fill="{RADIS}"/><path d="M-4.6 -23.4 L-3 -27.6 L-1.4 -23.4 Z" fill="{CHAIR_RADIS}"/>'
+         f'<ellipse cx="-15.5" cy="-11" rx="5" ry="4.4" fill="{CHAIR_RADIS}" stroke="#C22E4F" stroke-width=".7"/>'
+         '<circle cx="-17.3" cy="-11" r=".9" fill="#B07080"/><circle cx="-14.3" cy="-11" r=".9" fill="#B07080"/>'
+         '<path d="M-12 -7.4 Q-13.5 -4.6 -16.6 -4.4" stroke="#FFFFFF" stroke-width="1.5" fill="none" stroke-linecap="round"/>'
+         '<circle cx="-8.5" cy="-17" r="1.6" fill="#2C2C2A"/><circle cx="-8.9" cy="-17.5" r=".5" fill="#fff"/>')
+    return f'<g transform="translate({x},{y}) scale({sx},{s})">{c}</g>'
+
+
+def table_jardin(x, y=300, sol=372, w=72):
+    """Table de jardin ronde en métal, couverte de neige : plateau centré en x, dessus en y (la neige monte à y - 4)."""
+    return (f'<path d="M{x - 5} {y + 6} L{x - w * .3:.1f} {sol} M{x + 5} {y + 6} L{x + w * .3:.1f} {sol}" stroke="#2F4A3A" stroke-width="4" stroke-linecap="round"/>'
+            f'<rect x="{x - 3}" y="{y + 4}" width="6" height="{(sol - y) * .55:.1f}" fill="#2F4A3A"/>'
+            f'<ellipse cx="{x}" cy="{y + 4}" rx="{w / 2}" ry="5" fill="#2F4A3A"/>'
+            f'<ellipse cx="{x}" cy="{y + 1}" rx="{w / 2}" ry="5" fill="#3F5E4B"/>'
+            f'<path d="M{x - w / 2 - 1} {y + 1} Q{x - w / 2} {y - 5} {x - w * .2:.1f} {y - 4} Q{x} {y - 6} {x + w * .25:.1f} {y - 4} Q{x + w / 2} {y - 5} {x + w / 2 + 1} {y + 1} '
+            f'Q{x + w * .3:.1f} {y + 4} {x + w * .1:.1f} {y + 2.5} Q{x - w * .15:.1f} {y + 5} {x - w / 2 - 1} {y + 1} Z" fill="#FFFFFF"/>')
+
+
+def camera_murale(x, y, s=1, miroir=False):
+    """Caméra de surveillance fixée au mur en (x, y), objectif tourné vers le bas à droite (à gauche si miroir=True),
+    environ 30 × 22 à s=1, voyant rouge allumé."""
+    c = ('<rect x="-4" y="-7" width="8" height="14" rx="2" fill="#D3D1C7" stroke="#888780" stroke-width=".8"/>'
+         '<path d="M0 0 L8 5" stroke="#888780" stroke-width="3" stroke-linecap="round"/>'
+         '<g transform="translate(15,9) rotate(28)">'
+         '<rect x="-10" y="-5.5" width="22" height="11" rx="4" fill="#F7F5EF" stroke="#888780" stroke-width="1"/>'
+         '<path d="M-11 -6.5 L14 -6.5 L14 -3.6 L-11 -3.6 Z" fill="#B4B2A9"/>'
+         '<circle cx="12" cy="0" r="4" fill="#2C2C2A"/><circle cx="12" cy="0" r="2.1" fill="#85B7EB"/>'
+         '<circle cx="-5" cy="1.5" r="1.4" class="bulb" fill="#FF5A4F"/></g>')
+    return f'<g transform="translate({x},{y}) scale({-s if miroir else s},{s})">{c}</g>'
+
+
+def notif_camera(x, y, w, texte, vers, couleur='#E8473F', titre='Caméra terrasse'):
+    """Notification de la caméra sur le téléphone : carte de w × 58, coin haut gauche en (x, y), avec une pointe vers (vx, vy)."""
+    vx, vy = vers
+    bx = min(max(vx, x + 22), x + w - 22)
+    return (f'<path d="M{bx - 8} {y + 56} L{vx} {vy} L{bx + 8} {y + 56} Z" fill="#fff" stroke="{SOMBRE}" stroke-width="2" stroke-linejoin="round"/>'
+            f'<rect x="{x}" y="{y}" width="{w}" height="58" rx="12" fill="#fff" stroke="{SOMBRE}" stroke-width="2"/>'
+            f'<path d="M{bx - 6.5} {y + 55} L{bx + 6.5} {y + 55} L{bx + 5.5} {y + 60} L{bx - 5.5} {y + 60} Z" fill="#fff"/>'
+            f'<rect x="{x + 12}" y="{y + 21}" width="22" height="16" rx="3" fill="{SOMBRE}"/><circle cx="{x + 23}" cy="{y + 29}" r="4.2" fill="#85B7EB"/>'
+            f'<rect x="{x + 17}" y="{y + 17}" width="8" height="5" rx="1.5" fill="{SOMBRE}"/>'
+            f'<text x="{x + 44}" y="{y + 23}" font-family="{POLICE_BULLE}" font-size="13" font-weight="700" fill="#5F5E5A">{titre}</text>'
+            f'<text x="{x + 44}" y="{y + 44}" font-family="{POLICE_BULLE}" font-size="15" font-weight="900" fill="{couleur}">{texte}</text>')
+
+
+def detection(x, y, w, h, texte, couleur='#F5C542'):
+    """Cadre de détection de la caméra (tirets), coin haut gauche en (x, y), avec son étiquette posée dessus à gauche."""
+    lw = len(texte) * 7.6 + 14
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="{couleur}" stroke-width="2.6" stroke-dasharray="9 5"/>'
+            f'<rect x="{x - 1.3}" y="{y - 20}" width="{lw:.0f}" height="20" fill="{couleur}"/>'
+            f'<text x="{x + 6}" y="{y - 5.5}" font-family="Consolas,\'DejaVu Sans Mono\',monospace" font-size="13" font-weight="700" fill="{SOMBRE}">{texte}</text>')
+
+
+def ecran_camera(haut_g, haut_d='REC', bas=''):
+    """Habillage de l'image vue par une caméra, à dessiner par-dessus tout le reste : teinte de vision de nuit, bords sombres,
+    coins de visée, texte en haut à gauche, voyant d'enregistrement clignotant en haut à droite, bandeau en bas (si bas est donné)."""
+    mono = "Consolas,'DejaVu Sans Mono',monospace"
+    coins = ''.join(f'<path d="{d}" stroke="#FFFFFF" stroke-width="3" fill="none" opacity=".85"/>' for d in
+                    ('M22 52 L22 22 L52 22', 'M348 22 L378 22 L378 52', 'M22 348 L22 378 L52 378', 'M348 378 L378 378 L378 348'))
+    s = ('<rect width="400" height="400" fill="#9FE6B4" opacity=".13"/>'
+         '<rect x="0" y="0" width="400" height="400" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="22"/>'
+         + ''.join(f'<path d="M0 {y} L400 {y}" stroke="#FFFFFF" stroke-opacity=".05" stroke-width="2"/>' for y in range(6, 400, 8))
+         + coins
+         + f'<text x="34" y="43" font-family="{mono}" font-size="13" font-weight="700" fill="#FFFFFF">{haut_g}</text>'
+         + f'<circle class="bulb" cx="{356 - len(haut_d) * 7.8:.1f}" cy="38.5" r="5" fill="#FF5A4F"/>'
+         + f'<text x="366" y="43" text-anchor="end" font-family="{mono}" font-size="13" font-weight="700" fill="#FF5A4F">{haut_d}</text>')
+    if bas:
+        s += (f'<rect x="60" y="352" width="280" height="28" rx="4" fill="#000" opacity=".6"/>'
+              f'<text x="200" y="372" text-anchor="middle" font-family="{mono}" font-size="16" font-weight="700" fill="#F5C542">{bas}</text>')
+    return s
