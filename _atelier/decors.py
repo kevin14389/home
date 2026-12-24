@@ -1253,3 +1253,100 @@ def ecran_camera(haut_g, haut_d='REC', bas=''):
         s += (f'<rect x="60" y="352" width="280" height="28" rx="4" fill="#000" opacity=".6"/>'
               f'<text x="200" y="372" text-anchor="middle" font-family="{mono}" font-size="16" font-weight="700" fill="#F5C542">{bas}</text>')
     return s
+
+
+# ------------------------------------------------------------ Veille de Noël, sur le toit (ajoutés le 2026-12-24)
+def pleine_lune(x, y, r=50):
+    """Grosse pleine lune centrée en (x, y), de rayon r, avec son halo et quelques taches."""
+    return (f'<circle cx="{x}" cy="{y}" r="{r * 1.4:.1f}" fill="#FAC775" opacity=".1"/>'
+            f'<circle cx="{x}" cy="{y}" r="{r * 1.17:.1f}" fill="#FAC775" opacity=".16"/>'
+            f'<circle cx="{x}" cy="{y}" r="{r}" fill="#FCE3A8"/>'
+            f'<circle cx="{x - r * .32:.1f}" cy="{y - r * .28:.1f}" r="{r * .16:.1f}" fill="#F2D08E"/>'
+            f'<circle cx="{x + r * .36:.1f}" cy="{y + r * .08:.1f}" r="{r * .11:.1f}" fill="#F2D08E"/>'
+            f'<circle cx="{x - r * .06:.1f}" cy="{y + r * .44:.1f}" r="{r * .13:.1f}" fill="#F2D08E"/>')
+
+
+def panneau_solaire(x, y, w=84, h=64, neige=0.0):
+    """Panneau solaire incliné sur son support, posé sur un toit plat : bas du cadre de x à x + w en y,
+    haut du cadre (un peu plus étroit, en perspective) en y - h. neige : part du panneau encore sous la neige,
+    de 0 (propre) à 1 (tout blanc), la neige restant du côté gauche."""
+    tl, tr = x + .08 * w, x + .92 * w
+    s = (f'<rect x="{x + 7}" y="{y - 2}" width="6" height="8" fill="#5F5E5A"/><rect x="{x + w - 13}" y="{y - 2}" width="6" height="8" fill="#5F5E5A"/>'
+         f'<path d="M{x} {y} L{tl:.1f} {y - h} L{tr:.1f} {y - h} L{x + w} {y} Z" fill="#1B3A5C"/>')
+    lignes = ''.join(f'M{x + w * i / 4:.1f} {y} L{tl + (tr - tl) * i / 4:.1f} {y - h} ' for i in range(1, 4))
+    lignes += ''.join(f'M{x + (tl - x) * j / 3:.1f} {y - h * j / 3:.1f} L{x + w + (tr - x - w) * j / 3:.1f} {y - h * j / 3:.1f} ' for j in range(1, 3))
+    s += f'<path d="{lignes}" stroke="#5B86B0" stroke-width="1.2"/>'
+    s += (f'<path d="M{x + w * .52:.1f} {y} L{tl + (tr - tl) * .7:.1f} {y - h} L{tl + (tr - tl) * .84:.1f} {y - h} L{x + w * .7:.1f} {y} Z" fill="#FFFFFF" opacity=".13"/>'
+          f'<path d="M{x} {y} L{tl:.1f} {y - h} L{tr:.1f} {y - h} L{x + w} {y} Z" fill="none" stroke="#B4B2A9" stroke-width="2.5" stroke-linejoin="round"/>')
+    if neige > 0:
+        xb = x - 3 + (w + 6) * neige
+        xt = tl - 3 + (tr - tl + 6) * neige
+        mx, my = (xb + xt) / 2, y - h / 2
+        s += (f'<path d="M{x - 3} {y + 2} L{tl - 3:.1f} {y - h - 2} Q{(tl + xt) / 2:.1f} {y - h - 9} {xt:.1f} {y - h - 2} '
+              f'Q{mx + 7:.1f} {y - h * .76:.1f} {mx:.1f} {my:.1f} Q{mx - 6:.1f} {y - h * .26:.1f} {xb:.1f} {y + 2} Z" fill="#F7F5EF"/>')
+    return s
+
+
+def tuyau_poele(x, y, h=110, fumee=True):
+    """Tuyau du poêle qui sort du toit : pied en (x, y), 12 de large, chapeau enneigé en y - h, avec sa fumée."""
+    s = (f'<rect x="{x - 6}" y="{y - h}" width="12" height="{h}" fill="#B4B2A9"/>'
+         f'<rect x="{x - 6}" y="{y - h}" width="4" height="{h}" fill="#D3D1C7"/>'
+         + ''.join(f'<rect x="{x - 7}" y="{y - h + h * k:.1f}" width="14" height="3" fill="#888780"/>' for k in (.3, .65))
+         + f'<path d="M{x - 12} {y - h - 3} L{x + 12} {y - h - 3} L{x} {y - h - 12} Z" fill="#888780"/>'
+         f'<path d="M{x - 9} {y - h - 5} Q{x} {y - h - 13} {x + 9} {y - h - 5} Z" fill="#F7F5EF"/>'
+         f'<ellipse cx="{x}" cy="{y}" rx="15" ry="4" fill="#F7F5EF"/>')
+    if fumee:
+        s += ''.join(f'<circle cx="{x + dx}" cy="{y - h - dy}" r="{r}" fill="#B4B2A9" opacity="{o}"/>'
+                     for dx, dy, r, o in [(3, 20, 6, .55), (10, 34, 8, .45), (5, 52, 10, .35), (14, 74, 12, .25)])
+    return s
+
+
+def toit_nuit(lune=(330, 82)):
+    """Le toit plat de la maison, la nuit, sous la neige : ciel étoilé, collines et sapins au loin, toit enneigé
+    de y=300 au bord avant (y=384), avec la gouttière et la guirlande. Pieds vers y=372. lune=(x, y) ou None."""
+    s = '<rect width="400" height="400" fill="#042C53"/>' + etoiles(46, 11, 260)
+    if lune:
+        s += pleine_lune(lune[0], lune[1], 26)
+    s += ('<path d="M0 270 C90 248 200 260 290 266 C340 270 375 258 400 256 L400 400 L0 400 Z" fill="#185FA5"/>'
+          + pin_neige(34, 268, .75, '#0C447C') + pin_neige(60, 263, .65, '#0C447C') + pin_neige(352, 262, .7, '#0C447C') + pin_neige(378, 259, .6, '#0C447C')
+          + '<rect x="0" y="300" width="400" height="86" fill="#C9D6E3"/>'
+          '<path d="M0 300 L400 300 L400 305 Q200 310 0 305 Z" fill="#E8EEF4"/>'
+          + ''.join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="3" fill="#E8EEF4" opacity=".7"/>' for x, y, r in [(60, 352, 30), (200, 368, 40), (330, 342, 26), (120, 336, 18)])
+          + '<rect x="0" y="384" width="400" height="16" fill="#2C2C2A"/>'
+          '<path d="M0 381 Q100 389 200 383 Q300 389 400 381 L400 386 L0 386 Z" fill="#F7F5EF"/>'
+          + guirlande(380))
+    return s
+
+
+def balai(pose='cote'):
+    """Balai à neige de papa, dans son repère, à ajouter après lui (il redessine la main par-dessus le manche).
+    pose='cote' (avec bras_d='cote') : balai debout à côté de lui, brosse au sol ;
+    pose='pointe' (avec bras_d='pointe') : balai tendu à l'horizontale, brosse verticale vers (84, 38.5)."""
+    if pose == 'pointe':
+        x0, y0, x1, y1, main = 30, 30.8, 84, 38.5, (46, 33)
+        brosse = ('<rect x="82" y="24.5" width="7" height="28" rx="2" fill="#D85A30"/>'
+                  '<path d="M89 27 L95 26.5 M89 31.5 L95.5 31.5 M89 36 L96 36 M89 40.5 L95.5 41 M89 45 L95 45.8 M89 49.5 L94.5 50.5" stroke="#E2B878" stroke-width="1.8" stroke-linecap="round"/>')
+    else:
+        x0, y0, x1, y1, main = 36, 22, 52, 92, (43, 58)
+        brosse = ('<rect x="37" y="88" width="30" height="6" rx="2" fill="#D85A30"/>'
+                  '<path d="M39.5 94 L39 98.5 M44 94 L43.8 98.5 M48.5 94 L48.5 98.5 M53 94 L53 98.5 M57.5 94 L57.7 98.5 M62 94 L62.4 98.5 M65.5 94 L66 98" stroke="#E2B878" stroke-width="1.8" stroke-linecap="round"/>')
+    return (f'<path d="M{x0} {y0} L{x1} {y1}" stroke="#8A5A2B" stroke-width="3.2" stroke-linecap="round"/>' + brosse
+            + f'<circle cx="{main[0]}" cy="{main[1]}" r="4.5" fill="{PEAU}"/>')
+
+
+def giclee_neige(x, y, s=1, sx=None):
+    """Gerbe de neige soulevée par un coup de balai, qui part de (x, y) vers le haut à gauche (vers la droite si sx < 0)."""
+    sx = s if sx is None else sx
+    c = (''.join(f'<circle cx="{a}" cy="{b}" r="{r}" fill="#FFFFFF"/>' for a, b, r in
+                 [(0, 0, 7), (-9, -6, 5.5), (-5, -15, 4), (-18, -13, 4.5), (-27, -4, 3), (-24, -24, 3.2), (-12, -28, 2.4), (-35, -16, 2.2), (-33, -32, 1.8), (-16, -40, 1.6)])
+         + '<path d="M-6 -24 Q-14 -34 -26 -36 M2 -12 Q-2 -24 -8 -32" stroke="#FFFFFF" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>')
+    return f'<g transform="translate({x},{y}) scale({sx},{s})">{c}</g>'
+
+
+def neige_papa():
+    """Papa rentré couvert de neige et grelottant, dans son repère, à ajouter après lui (avec chapeau='noel') :
+    neige sur le bonnet et les épaules, petits glaçons dans la barbe, traits de frisson de chaque côté."""
+    return ('<ellipse cx="3" cy="-23" rx="9" ry="3.6" fill="#FFFFFF"/><ellipse cx="15" cy="-19" rx="5" ry="2.6" fill="#FFFFFF"/>'
+            '<ellipse cx="-13" cy="35.5" rx="9" ry="3.2" fill="#FFFFFF"/><ellipse cx="13" cy="35.5" rx="9" ry="3.2" fill="#FFFFFF"/>'
+            '<path d="M-8 31 L-6 37.5 L-4 31 Z M-1.6 32.4 L0 39.5 L1.6 32.4 Z M4 31 L6 37.5 L8 31 Z" fill="#DDEEFA" stroke="#85B7EB" stroke-width=".6" stroke-linejoin="round"/>'
+            '<path d="M-36 40 l-4 4 4 4 -4 4 M-42 47 l-4 4 4 4 -4 4 M52 16 l4 4 -4 4 4 4 M58 24 l4 4 -4 4 4 4" stroke="#85B7EB" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
