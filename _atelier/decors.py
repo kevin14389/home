@@ -1350,3 +1350,128 @@ def neige_papa():
             '<ellipse cx="-13" cy="35.5" rx="9" ry="3.2" fill="#FFFFFF"/><ellipse cx="13" cy="35.5" rx="9" ry="3.2" fill="#FFFFFF"/>'
             '<path d="M-8 31 L-6 37.5 L-4 31 Z M-1.6 32.4 L0 39.5 L1.6 32.4 Z M4 31 L6 37.5 L8 31 Z" fill="#DDEEFA" stroke="#85B7EB" stroke-width=".6" stroke-linejoin="round"/>'
             '<path d="M-36 40 l-4 4 4 4 -4 4 M-42 47 l-4 4 4 4 -4 4 M52 16 l4 4 -4 4 4 4 M58 24 l4 4 -4 4 4 4" stroke="#85B7EB" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+# ------------------------------------------------------------ Noël, le cadeau géant (ajoutés le 2026-12-25)
+def cadeau_geant(x, y, w=140, h=116, couleur='#C0392B', ruban='#F5C542', pois='#F7F5EF'):
+    """Grand paquet cadeau emballé, posé en (x, y) (milieu du dessous), corps de w × h, couvercle un peu plus large,
+    ruban croisé et gros nœud qui dépasse d'environ 26 au-dessus du couvercle (haut du couvercle en y - h - 4)."""
+    x0, yt = x - w / 2, y - h
+    s = f'<ellipse cx="{x}" cy="{y}" rx="{w * .56:.1f}" ry="5" fill="#000" opacity=".13"/>'
+    s += f'<rect x="{x0}" y="{yt}" width="{w}" height="{h}" rx="3" fill="{couleur}" stroke="#7A1F18" stroke-width="1.5"/>'
+    s += ''.join(f'<circle cx="{x0 + 12 + i * 22 + (11 if j % 2 else 0):.1f}" cy="{yt + 30 + j * 20}" r="3.2" fill="{pois}" opacity=".85"/>'
+                 for j in range(int((h - 34) // 20) + 1) for i in range(int((w - 24) // 22) + 1)
+                 if x0 + 12 + i * 22 + (11 if j % 2 else 0) < x0 + w - 6)
+    s += (f'<rect x="{x - 9}" y="{yt}" width="18" height="{h}" fill="{ruban}"/>'
+          f'<rect x="{x0 - 5}" y="{yt - 4}" width="{w + 10}" height="22" rx="3" fill="{couleur}" stroke="#7A1F18" stroke-width="1.5"/>'
+          + ''.join(f'<circle cx="{x0 + 6 + i * 22:.1f}" cy="{yt + 7}" r="3" fill="{pois}" opacity=".85"/>' for i in range(int((w - 4) // 22) + 1))
+          + f'<rect x="{x - 9}" y="{yt - 4}" width="18" height="22" fill="{ruban}"/>'
+          f'<path d="M{x - 9} {yt + 18} L{x + 9} {yt + 18}" stroke="#7A1F18" stroke-width="1.2" opacity=".5"/>')
+    # gros nœud : deux boucles, deux pans et le nœud central
+    s += (f'<path d="M{x - 2} {yt - 6} C{x - 30} {yt - 34} {x - 44} {yt - 6} {x - 4} {yt - 2} Z" fill="{ruban}" stroke="#B5862A" stroke-width="1.2"/>'
+          f'<path d="M{x + 2} {yt - 6} C{x + 30} {yt - 34} {x + 44} {yt - 6} {x + 4} {yt - 2} Z" fill="{ruban}" stroke="#B5862A" stroke-width="1.2"/>'
+          f'<path d="M{x - 3} {yt - 3} L{x - 16} {yt + 16} L{x - 9} {yt + 13} L{x - 6} {yt + 20} L{x + 1} {yt - 1} Z" fill="{ruban}" stroke="#B5862A" stroke-width="1"/>'
+          f'<path d="M{x + 3} {yt - 3} L{x + 16} {yt + 16} L{x + 9} {yt + 13} L{x + 6} {yt + 20} L{x - 1} {yt - 1} Z" fill="{ruban}" stroke="#B5862A" stroke-width="1"/>'
+          f'<ellipse cx="{x}" cy="{yt - 4}" rx="7" ry="6" fill="#E8B22E" stroke="#B5862A" stroke-width="1.2"/>')
+    return s
+
+
+def papiers_cadeau(x, y, s=1, couleur='#C0392B', pois='#F7F5EF', ruban='#F5C542'):
+    """Bouts de papier cadeau déchiré et ruban frisé qui traînent par terre, autour de (x, y), environ 90 × 24 à s=1."""
+    c = ''
+    for (dx, dy, pts) in [(-34, -4, 'M-14 4 L-10 -7 L2 -9 L13 -3 L9 6 Z'), (0, -2, 'M-12 5 L-8 -6 L6 -8 L12 2 L4 7 Z'),
+                          (32, -5, 'M-13 6 L-11 -5 L-1 -10 L12 -4 L10 5 L0 8 Z')]:
+        c += (f'<g transform="translate({dx},{dy})"><path d="{pts}" fill="{couleur}" stroke="#7A1F18" stroke-width="1" stroke-linejoin="round"/>'
+              f'<circle cx="-3" cy="-1" r="2" fill="{pois}"/><circle cx="5" cy="2" r="1.6" fill="{pois}"/></g>')
+    c += f'<path d="M-8 6 q6 -10 12 -2 q6 8 12 -2 q5 -8 11 0" stroke="{ruban}" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def carton_ouvert(x, y, w=140, h=116):
+    """Le grand carton du cadeau, ouvert, posé en (x, y) (milieu du dessous), face avant de w × h.
+    Ses rabats ouverts dépassent d'environ 40 au-dessus et de 28 sur les côtés."""
+    x0, x1, yt = x - w / 2, x + w / 2, y - h
+    d = 16
+    s = (f'<ellipse cx="{x}" cy="{y}" rx="{w * .56:.1f}" ry="5" fill="#000" opacity=".13"/>'
+         f'<path d="M{x0 + 12} {yt - d} L{x1 - 12} {yt - d} L{x1 - 20} {yt - d - 26} L{x0 + 20} {yt - d - 26} Z" fill="#C98F55" stroke="#8A5A2B" stroke-width="1.3" stroke-linejoin="round"/>'
+         f'<path d="M{x0} {yt} L{x1} {yt} L{x1 - 12} {yt - d} L{x0 + 12} {yt - d} Z" fill="#6B4423" stroke="#8A5A2B" stroke-width="1.3" stroke-linejoin="round"/>'
+         f'<path d="M{x0} {yt} L{x0 + 12} {yt - d} L{x0 - 18} {yt - d - 14} L{x0 - 28} {yt - 6} Z" fill="#C98F55" stroke="#8A5A2B" stroke-width="1.3" stroke-linejoin="round"/>'
+         f'<path d="M{x1} {yt} L{x1 - 12} {yt - d} L{x1 + 18} {yt - d - 14} L{x1 + 28} {yt - 6} Z" fill="#C98F55" stroke="#8A5A2B" stroke-width="1.3" stroke-linejoin="round"/>'
+         f'<rect x="{x0}" y="{yt}" width="{w}" height="{h}" rx="1.5" fill="#D9A066" stroke="#8A5A2B" stroke-width="1.5"/>'
+         f'<path d="M{x0 + 1} {yt} L{x1 - 1} {yt} L{x1 - 6} {yt + 24} L{x0 + 6} {yt + 24} Z" fill="#E3AE74" stroke="#8A5A2B" stroke-width="1.2" stroke-linejoin="round"/>'
+         f'<path d="M{x - 7} {yt + 24} L{x - 6} {yt + 36} L{x + 1} {yt + 33} L{x + 6} {yt + 37} L{x + 7} {yt + 24} Z" fill="#EAD9B8" opacity=".9"/>')
+    # pictogramme « haut » imprimé sur le carton
+    fx, fy = x1 - 30, y - 34
+    s += (f'<path d="M{fx - 8} {fy + 14} L{fx - 8} {fy} M{fx - 13} {fy + 5} L{fx - 8} {fy} L{fx - 3} {fy + 5} '
+          f'M{fx + 6} {fy + 14} L{fx + 6} {fy} M{fx + 1} {fy + 5} L{fx + 6} {fy} L{fx + 11} {fy + 5} M{fx - 14} {fy + 18} L{fx + 12} {fy + 18}" '
+          f'stroke="#8A5A2B" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
+    return s
+
+
+def maison_carton(x, y, w=160, h=130, dedans=''):
+    """Le grand carton devenu une maison, dessinée au feutre par fiston : posé en (x, y) (milieu du dessous), murs de w × h,
+    toit pointu fait des rabats (sommet en y - h - 0,32 × w) avec des panneaux solaires dessinés au feutre.
+    Porte en arc découpée à gauche (de x - 0,4 w à x - 0,12 w, à partir de y - 0,52 h),
+    fenêtre découpée à droite (de x + 0,04 w à x + 0,42 w, de y - 0,9 h à y - 0,5 h).
+    dedans : dessin placé derrière la façade (fiston, le sanglier…), visible seulement par la porte et la fenêtre."""
+    import math
+    x0, x1, yt = x - w / 2, x + w / 2, y - h
+    px0, px1, py0 = x - .4 * w, x + -.12 * w, y - .52 * h
+    pr = (px1 - px0) / 2
+    fx0, fx1, fy0, fy1 = x + .04 * w, x + .42 * w, y - .9 * h, y - .5 * h
+    sommet = yt - .32 * w
+    s = (f'<ellipse cx="{x}" cy="{y}" rx="{w * .56:.1f}" ry="5" fill="#000" opacity=".13"/>'
+         # toit : deux rabats qui se rejoignent
+         f'<path d="M{x0 - 12} {yt + 4} L{x} {sommet} L{x1 + 12} {yt + 4} Z" fill="#C98F55" stroke="#8A5A2B" stroke-width="1.5" stroke-linejoin="round"/>'
+         f'<path d="M{x} {sommet + 3} L{x} {yt}" stroke="#8A5A2B" stroke-width="1.2" opacity=".6"/>')
+    # panneaux solaires au feutre sur le pan droit du toit
+    pente = math.degrees(math.atan2(yt + 4 - sommet, x1 + 12 - x))
+    for k in range(2):
+        t = .22 + k * .36
+        cx, cy = x + (x1 + 12 - x) * t, sommet + (yt + 4 - sommet) * t
+        s += (f'<g transform="translate({cx:.1f},{cy:.1f}) rotate({pente:.1f})">'
+              '<rect x="1" y="3" width="26" height="15" fill="#4FA3E0" stroke="#1B3A5C" stroke-width="1.6" stroke-linejoin="round"/>'
+              '<path d="M9.7 3 L9.7 18 M18.3 3 L18.3 18 M1 10.5 L27 10.5" stroke="#1B3A5C" stroke-width="1.1"/></g>')
+    # soleil au feutre sur le pan gauche
+    sx_, sy_ = x - w * .2, sommet + (yt - sommet) * .62
+    s += (f'<circle cx="{sx_:.1f}" cy="{sy_:.1f}" r="7" fill="#F5C542" stroke="#D9A72E" stroke-width="1"/>'
+          + ''.join(f'<path d="M{sx_ + 10 * math.cos(a):.1f} {sy_ + 10 * math.sin(a):.1f} L{sx_ + 14 * math.cos(a):.1f} {sy_ + 14 * math.sin(a):.1f}" stroke="#D9A72E" stroke-width="1.6" stroke-linecap="round"/>'
+                    for a in [i * math.pi / 4 for i in range(8)]))
+    # l'intérieur sombre, puis ce qu'il y a dedans
+    s += f'<rect x="{x0}" y="{yt}" width="{w}" height="{h}" fill="#4A2F18"/>' + dedans
+    # façade percée de la porte et de la fenêtre
+    trous = (f'M{px0:.1f} {y} L{px0:.1f} {py0 + pr:.1f} A{pr:.1f} {pr:.1f} 0 0 1 {px1:.1f} {py0 + pr:.1f} L{px1:.1f} {y} Z '
+             f'M{fx0:.1f} {fy0:.1f} L{fx1:.1f} {fy0:.1f} L{fx1:.1f} {fy1:.1f} L{fx0:.1f} {fy1:.1f} Z')
+    s += (f'<path d="M{x0} {yt} L{x1} {yt} L{x1} {y} L{x0} {y} Z {trous}" fill="#D9A066" fill-rule="evenodd" stroke="#8A5A2B" stroke-width="1.5" stroke-linejoin="round"/>'
+          f'<path d="{trous}" fill="none" stroke="#2C2C2A" stroke-width="2.2" stroke-linejoin="round"/>')
+    # rideaux, poignée, caméra et cœur au feutre
+    s += (f'<path d="M{fx0 - 4:.1f} {fy0 - 5:.1f} L{fx1 + 4:.1f} {fy0 - 5:.1f}" stroke="#2C2C2A" stroke-width="2" stroke-linecap="round"/>'
+          f'<path d="M{fx0:.1f} {fy0:.1f} L{fx0 + 12:.1f} {fy0:.1f} Q{fx0 + 4:.1f} {fy0 + 12:.1f} {fx0:.1f} {fy0 + 22:.1f} Z" fill="#E8473F" opacity=".9"/>'
+          f'<path d="M{fx1:.1f} {fy0:.1f} L{fx1 - 12:.1f} {fy0:.1f} Q{fx1 - 4:.1f} {fy0 + 12:.1f} {fx1:.1f} {fy0 + 22:.1f} Z" fill="#E8473F" opacity=".9"/>'
+          f'<rect x="{x0 + 42:.1f}" y="{yt + 9:.1f}" width="12" height="8" rx="1.5" fill="none" stroke="#2C2C2A" stroke-width="1.6"/>'
+          f'<circle cx="{x0 + 48:.1f}" cy="{yt + 13:.1f}" r="2" fill="#2C2C2A"/><path d="M{x0 + 42:.1f} {yt + 13:.1f} L{x0 + 37:.1f} {yt + 11:.1f}" stroke="#2C2C2A" stroke-width="1.6" stroke-linecap="round"/>'
+          f'<path d="M{(fx0 + fx1) / 2:.1f} {fy1 + 28:.1f} c-3 -3 -9 -3 -9 3 c0 5 7 8 9 11 c2 -3 9 -6 9 -11 c0 -6 -6 -6 -9 -3 Z" fill="#E8473F" stroke="#B3261E" stroke-width="1"/>'
+          f'<path d="M{x0 + 6} {yt + 3} L{x0 + 30} {yt + 3} M{x1 - 34} {y - 4} L{x1 - 8} {y - 4}" stroke="#EAD9B8" stroke-width="6" opacity=".85"/>')
+    return s
+
+
+def robot_jouet(x, y, s=1, allume=False):
+    """Petit robot jouet à chenilles, posé en (x, y) (milieu du dessous), environ 30 × 48 à s=1.
+    allume=True : yeux et antenne allumés, avec un halo."""
+    yeux = '#F5C542' if allume else '#2C2C2A'
+    c = ''
+    if allume:
+        c += '<circle cx="0" cy="-47" r="6" fill="#E8473F" opacity=".3"/><circle cx="0" cy="-34" r="13" fill="#F5C542" opacity=".18"/>'
+    c += ('<rect x="-15" y="-9" width="30" height="9" rx="4.5" fill="#5F5E5A"/>'
+          '<circle cx="-9.5" cy="-4.5" r="2.6" fill="#888780"/><circle cx="0" cy="-4.5" r="2.6" fill="#888780"/><circle cx="9.5" cy="-4.5" r="2.6" fill="#888780"/>'
+          '<path d="M-11 -20 L-17 -13 M11 -20 L17 -13" stroke="#B4B2A9" stroke-width="2.6" stroke-linecap="round"/>'
+          '<path d="M-19 -14 L-17 -10 L-14 -12 M19 -14 L17 -10 L14 -12" stroke="#5F5E5A" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+          '<rect x="-11" y="-27" width="22" height="18" rx="3" fill="#4FA3E0" stroke="#1B3A5C" stroke-width="1"/>'
+          '<rect x="-6.5" y="-23.5" width="13" height="8" rx="1.5" fill="#2C2C2A"/>'
+          f'<circle cx="-3" cy="-19.5" r="1.4" fill="{"#5CC98A" if allume else "#5F5E5A"}"/><circle cx="1" cy="-19.5" r="1.4" fill="{"#E8473F" if allume else "#5F5E5A"}"/><circle cx="5" cy="-19.5" r="1" fill="#5F5E5A"/>'
+          '<rect x="-2.2" y="-30" width="4.4" height="4" fill="#888780"/>'
+          '<rect x="-10.5" y="-42" width="21" height="13" rx="3.5" fill="#D3D1C7" stroke="#888780" stroke-width="1"/>'
+          f'<circle cx="-4.6" cy="-35.5" r="2.8" fill="{yeux}" stroke="#2C2C2A" stroke-width=".8"/><circle cx="4.6" cy="-35.5" r="2.8" fill="{yeux}" stroke="#2C2C2A" stroke-width=".8"/>'
+          '<path d="M0 -42 L0 -46" stroke="#5F5E5A" stroke-width="1.4"/>'
+          f'<circle cx="0" cy="-47" r="2.3" fill="{"#E8473F" if allume else "#B3261E"}"/>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
