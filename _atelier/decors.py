@@ -1475,3 +1475,104 @@ def robot_jouet(x, y, s=1, allume=False):
           '<path d="M0 -42 L0 -46" stroke="#5F5E5A" stroke-width="1.4"/>'
           f'<circle cx="0" cy="-47" r="2.3" fill="{"#E8473F" if allume else "#B3261E"}"/>')
     return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+# ------------------------------------------------------------ Lendemain de Noël, le jour des restes (ajoutés le 2026-12-26)
+CHOU, CHOU_FONCE, CHOU_CLAIR = '#6FA03A', '#3F6B1C', '#A6CF6A'
+
+
+def chou_bruxelles(x, y, s=1, angle=0):
+    """Un chou de Bruxelles centré en (x, y), environ 13 × 15 à s=1 : feuilles serrées et petit pied clair en bas."""
+    c = ('<path d="M-2.2 4.6 L-1.6 7.6 L1.6 7.6 L2.2 4.6 Z" fill="#E3DDB8" stroke="#B9B28A" stroke-width=".5"/>'
+         f'<circle cx="0" cy="0" r="6.4" fill="{CHOU}" stroke="{CHOU_FONCE}" stroke-width=".8"/>'
+         f'<path d="M-6 1.6 Q-3 -1 -.4 -6.2 Q-4.6 -3.6 -6 1.6 Z" fill="#5C8F2E"/>'
+         f'<path d="M-5.2 3.4 Q-1 .4 1.4 -6 M5.8 1.8 Q1.6 1.2 -1 -5.6 M-3.6 5 Q1 3.2 5.2 4.2" stroke="#4E8226" stroke-width=".9" fill="none" stroke-linecap="round"/>'
+         f'<ellipse cx="-2" cy="-2.6" rx="2.2" ry="1.3" fill="{CHOU_CLAIR}" opacity=".85"/>')
+    return f'<g transform="translate({x},{y}) rotate({angle}) scale({s})">{c}</g>'
+
+
+def bol_choux(x, y, s=1, n=15, couleur='#F7F5EF', bande='#C0392B'):
+    """Bol de choux de Bruxelles posé en (x, y) (dessous), environ 72 × 64 à s=1 quand il est plein.
+    n : nombre de choux en tas (0 à 15) ; on enlève d'abord ceux du haut. n=0 : bol vide, avec une feuille au fond."""
+    tas = ([(-24, -22), (-12, -23), (0, -22), (12, -23), (24, -22)] + [(-18, -31), (-6, -32), (6, -32), (18, -31)]
+           + [(-12, -40), (0, -41), (12, -40)] + [(-6, -49), (6, -49)] + [(0, -57)])[:max(0, min(15, n))]
+    c = '<ellipse cx="0" cy="-21" rx="35" ry="5" fill="#D9D4C6"/>'
+    if not tas:
+        c += f'<path d="M-6 -21 Q0 -25 7 -21.5 Q1 -19 -6 -21 Z" fill="{CHOU}"/>'
+    angles = [-14, 8, -4, 12, -10, 6, -8, 14, -2, 10, -12, 4, -6, 9, 0]
+    c += ''.join(chou_bruxelles(cx, cy, 1, angles[i]) for i, (cx, cy) in reversed(list(enumerate(tas))))
+    c += (f'<path d="M-35 -21 Q-33 0 0 0 Q33 0 35 -21 Q20 -15 0 -15 Q-20 -15 -35 -21 Z" fill="{couleur}" stroke="#C9C6BD" stroke-width="1.2"/>'
+          f'<path d="M-33.4 -14 Q0 -6 33.4 -14" stroke="{bande}" stroke-width="3" fill="none"/>'
+          '<path d="M-26 -10 Q-14 -4.5 -2 -4.5" stroke="#fff" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+BUCHE_CHOCO, BUCHE_FONCE, BUCHE_CREME = '#6B3E1E', '#4A2A12', '#F3E3C3'
+
+
+def _spirale(cx, cy, rx, ry):
+    """Spirale de crème vue en coupe dans un rouleau de bûche, ellipse de rx × ry centrée en (cx, cy)."""
+    return (f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{BUCHE_CREME}"/>'
+            f'<path d="M{cx} {cy} q{rx * .3:.2f} {-ry * .2:.2f} {rx * .3:.2f} {ry * .15:.2f} q0 {ry * .45:.2f} {-rx * .5:.2f} {ry * .4:.2f} '
+            f'q{-rx * .55:.2f} {-ry * .1:.2f} {-rx * .45:.2f} {-ry * .65:.2f} q{rx * .15:.2f} {-ry * .5:.2f} {rx * .75:.2f} {-ry * .45:.2f} '
+            f'q{rx * .55:.2f} {ry * .15:.2f} {rx * .45:.2f} {ry * .85:.2f}" stroke="{BUCHE_CHOCO}" stroke-width="{max(rx, ry) * .16:.2f}" fill="none" stroke-linecap="round"/>')
+
+
+def buche_noel(x, y, s=1, entamee=False):
+    """Bûche de Noël au chocolat sur son plat long, posée en (x, y) (milieu du dessous), environ 100 × 52 à s=1 (déco comprise).
+    Écorce striée, coupe roulée à droite, branche coupée, champignon en meringue, houx et sucre glace.
+    entamee=True : il manque une bonne part à droite (la coupe est alors en x = 18 dans son repère)."""
+    fin = 18 if entamee else 38
+    c = ('<ellipse cx="0" cy="-2" rx="50" ry="5.5" fill="#F7F5EF" stroke="#C9C6BD" stroke-width="1.2"/>'
+         '<ellipse cx="0" cy="-3" rx="40" ry="3" fill="none" stroke="#E2DED3" stroke-width="1"/>'
+         f'<path d="M-38 -35 L{fin} -35 L{fin} -5 L-38 -5 A8 15 0 0 1 -38 -35 Z" fill="{BUCHE_CHOCO}"/>'
+         + ''.join(f'<path d="M-40 {yy} q8 -2 16 0 t16 0 t16 0 t16 0 t16 0" stroke="{BUCHE_FONCE}" stroke-width="1.3" fill="none" '
+                   f'stroke-linecap="round" stroke-dasharray="{8 + i * 3} 5"/>' for i, yy in enumerate((-29, -22, -15, -9)))
+         # branche coupée sur le dessus
+         + f'<path d="M-18 -33 L-16 -45 L-6 -45 L-4 -33 Z" fill="{BUCHE_CHOCO}"/>'
+         + _spirale(-11, -45, 5, 2.4)
+         # champignon en meringue
+         + '<path d="M-31 -34 L-30 -41 L-26 -41 L-25 -34 Z" fill="#F7F5EF" stroke="#D9D4C6" stroke-width=".6"/>'
+         '<path d="M-35 -40 Q-28 -50 -21 -40 Z" fill="#E8D5B5" stroke="#C9A97F" stroke-width=".7"/>'
+         '<circle cx="-30" cy="-43.5" r="1" fill="#B38450"/><circle cx="-26" cy="-42" r=".8" fill="#B38450"/>'
+         # houx
+         '<path d="M6 -36 q-6 -5 -12 -2 q2 -2 1 -4 q4 1 6 -1 q0 3 5 7 Z" fill="#2F6B1E"/>'
+         '<path d="M8 -36 q6 -5 12 -2 q-2 -2 -1 -4 q-4 1 -6 -1 q0 3 -5 7 Z" fill="#3B7D24"/>'
+         '<circle cx="5" cy="-38" r="2" fill="#D7372B"/><circle cx="9" cy="-39" r="2" fill="#D7372B"/><circle cx="7" cy="-35.5" r="2" fill="#C0392B"/>'
+         # sucre glace
+         + ''.join(f'<circle cx="{a}" cy="{b}" r="{r}" fill="#FFFFFF" opacity=".85"/>' for a, b, r in [(-34, -33, 1.1), (-20, -34.5, .9), (-2, -34, 1), (14, -34.6, .8), (24, -33.5, 1.1), (-40, -24, .8)] if a < fin - 2)
+         # la coupe roulée
+         + f'<ellipse cx="{fin}" cy="-20" rx="8" ry="15" fill="{BUCHE_FONCE}"/>'
+         + _spirale(fin, -20, 6.4, 12.6))
+    if entamee:
+        c += ''.join(f'<circle cx="{fin + a}" cy="{b}" r="{r}" fill="{BUCHE_CHOCO}"/>' for a, b, r in [(14, -4, 1.4), (20, -3.5, 1), (26, -4.5, 1.2)])
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def part_buche(x, y, s=1):
+    """Une part de bûche vue de face (la coupe roulée), centrée en (x, y), environ 16 × 18 à s=1."""
+    c = (f'<ellipse cx="0" cy="0" rx="8" ry="9" fill="{BUCHE_FONCE}"/>' + _spirale(0, 0, 6.4, 7.4)
+         + f'<path d="M-6 -7.4 q6 -2 12 0" stroke="{BUCHE_CHOCO}" stroke-width="1.4" fill="none"/>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def table_nappe(x0, x1, y=296, sol=372, ourlet=342, couleur='#C0392B'):
+    """Table de cuisine couverte d'une nappe de fête à carreaux : dessus de x0 à x1 en y, la nappe tombe jusqu'à ourlet
+    (bord ondulé), et on voit les pieds de la table en dessous. Ce qui est dessiné avant elle passe derrière la nappe."""
+    ident = f'nappe-{x0}-{x1}'
+    a, b = x0 - 6, x1 + 6
+    vagues = ''.join(f' Q{b - (i + .5) * (b - a) / 8:.1f} {ourlet + (4 if i % 2 == 0 else -2)} {b - (i + 1) * (b - a) / 8:.1f} {ourlet}' for i in range(8))
+    forme = f'M{x0 - 3} {y} L{x1 + 3} {y} L{b} {ourlet}{vagues} Z'
+    s = (f'<rect x="{x0 + 12}" y="{ourlet - 6}" width="8" height="{sol - ourlet + 6}" fill="#6B4423"/>'
+         f'<rect x="{x1 - 20}" y="{ourlet - 6}" width="8" height="{sol - ourlet + 6}" fill="#6B4423"/>'
+         f'<defs><clipPath id="{ident}"><path d="{forme}"/></clipPath></defs>'
+         f'<path d="{forme}" fill="{couleur}"/>'
+         f'<g clip-path="url(#{ident})" opacity=".32">'
+         + ''.join(f'<rect x="{xx}" y="{y}" width="6" height="{ourlet - y + 6}" fill="#FFFFFF"/>' for xx in range(int(a), int(b) + 1, 12))
+         + ''.join(f'<rect x="{a}" y="{yy}" width="{b - a}" height="6" fill="#FFFFFF"/>' for yy in range(y + 8, ourlet + 6, 12))
+         + '</g>'
+         f'<path d="M{x0 - 3} {y} L{x1 + 3} {y} L{x1 + 3.6} {y + 7} L{x0 - 3.6} {y + 7} Z" fill="#FFFFFF" opacity=".22"/>'
+         f'<path d="{forme}" fill="none" stroke="#8E2A20" stroke-width="1.4" stroke-linejoin="round"/>'
+         + ''.join(f'<path d="M{xx} {y + 12} Q{xx + 2} {(y + ourlet) / 2:.0f} {xx - 1} {ourlet - 4}" stroke="#8E2A20" stroke-width="1" fill="none" opacity=".45"/>'
+                   for xx in (x0 + (x1 - x0) * .22, x0 + (x1 - x0) * .55, x0 + (x1 - x0) * .82)))
+    return s
