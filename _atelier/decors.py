@@ -1576,3 +1576,117 @@ def table_nappe(x0, x1, y=296, sol=372, ourlet=342, couleur='#C0392B'):
          + ''.join(f'<path d="M{xx} {y + 12} Q{xx + 2} {(y + ourlet) / 2:.0f} {xx - 1} {ourlet - 4}" stroke="#8E2A20" stroke-width="1" fill="none" opacity=".45"/>'
                    for xx in (x0 + (x1 - x0) * .22, x0 + (x1 - x0) * .55, x0 + (x1 - x0) * .82)))
     return s
+
+
+# ------------------------------------------------------------ Journée des flocons en papier (ajoutés le 2026-12-27)
+def flocon_papier(x, y, r=14, angle=0, aplati=1, couleur='#FFFFFF', trait='#9FB0BF', ramures=2):
+    """Flocon découpé dans du papier, centré en (x, y), de rayon r : six branches et leurs petites ramures, bord gris.
+    angle le fait tourner ; aplati < 1 l'écrase en hauteur, pour un flocon posé par terre.
+    ramures=1 : une seule paire de ramures par branche (plus léger, pour les petits flocons nombreux)."""
+    import math
+    f = lambda v: f'{v:.1f}'.replace('.0', '') if abs(v - round(v)) < .05 else f'{v:.1f}'
+    d = ''
+    paires = ((.48, .34), (.76, .22)) if ramures == 2 else ((.6, .32),)
+    for k in range(6):
+        a = math.radians(angle + 60 * k)
+        ca, sa = math.cos(a), math.sin(a)
+        d += f'M0 0l{f(r * ca)} {f(r * sa)}'
+        for t, l in paires:
+            bx, by = t * r * ca, t * r * sa
+            for sg in (-1, 1):
+                b = a + sg * math.radians(52)
+                d += f'M{f(bx)} {f(by)}l{f(l * r * math.cos(b))} {f(l * r * math.sin(b))}'
+    w = max(r * .17, 1.3)
+    c = (f'<path d="{d}" stroke="{trait}" stroke-width="{f(w + 1.6)}" stroke-linecap="round"/>'
+         f'<circle r="{f(r * .26 + .8)}" fill="{trait}"/>'
+         f'<path d="{d}" stroke="{couleur}" stroke-width="{f(w)}" stroke-linecap="round"/>'
+         f'<circle r="{f(r * .26)}" fill="{couleur}"/><circle r="{f(r * .08)}" fill="{trait}"/>')
+    echelle = '' if aplati == 1 else f' scale(1,{aplati})'
+    return f'<g transform="translate({x},{y}){echelle}">{c}</g>'
+
+
+def semis_flocons(x0, y0, x1, y1, n=20, graine=11, rmin=5, rmax=9, aplati=1, sauf=(), ramures=1):
+    """Flocons de papier éparpillés dans le rectangle (x0, y0)–(x1, y1) : en l'air (aplati=1) ou par terre (aplati≈.45).
+    sauf : liste de rectangles (x0, y0, x1, y1) où l'on n'en met pas (place nette derrière le robot, par exemple)."""
+    import random
+    rnd = random.Random(graine)
+    s = ''
+    for _ in range(n):
+        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+        r, a = rnd.uniform(rmin, rmax), rnd.uniform(0, 60)
+        if any(a0 <= x <= a1 and b0 <= y <= b1 for a0, b0, a1, b1 in sauf):
+            continue
+        s += flocon_papier(round(x, 1), round(y, 1), round(r, 1), round(a), aplati, ramures=ramures)
+    return s
+
+
+def ciseaux(x, y, s=1, angle=0, couleur='#E8473F'):
+    """Paire de ciseaux entrouverte, vis en (x, y), lames vers la droite, environ 42 × 18 à s=1."""
+    c = ('<path d="M0 -1.6 L22 -6.5 L22.6 -5 L0 1 Z" fill="#C9CCCF" stroke="#5F5E5A" stroke-width=".7" stroke-linejoin="round"/>'
+         '<path d="M0 1.6 L22 6.5 L22.6 5 L0 -1 Z" fill="#DADDE0" stroke="#5F5E5A" stroke-width=".7" stroke-linejoin="round"/>'
+         f'<path d="M0 -1 L-8 -4.5 M0 1 L-8 4.5" stroke="{couleur}" stroke-width="3" stroke-linecap="round"/>'
+         f'<ellipse cx="-13" cy="-5.5" rx="6" ry="4.2" fill="none" stroke="{couleur}" stroke-width="3"/>'
+         f'<ellipse cx="-13" cy="5.5" rx="6" ry="4.2" fill="none" stroke="{couleur}" stroke-width="3"/>'
+         '<circle r="1.4" fill="#5F5E5A"/>')
+    return f'<g transform="translate({x},{y}) rotate({angle}) scale({s})">{c}</g>'
+
+
+def pile_papier(x, y, s=1, n=4):
+    """Pile de feuilles blanches posée en (x, y) (milieu du dessous), vue un peu de dessus, environ 56 × 4 + 2,4 × n à s=1."""
+    c = ''
+    for i in range(n):
+        yy = -2.4 * i
+        dx = (-1.5, 1, -.5, 1.8, 0)[i % 5]
+        c += (f'<path d="M{-24 + dx} {yy} L{22 + dx} {yy} L{28 + dx} {yy - 5} L{-18 + dx} {yy - 5} Z" '
+              'fill="#FFFFFF" stroke="#9FB0BF" stroke-width=".8" stroke-linejoin="round"/>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def chutes_papier(x, y, s=1):
+    """Quelques chutes de papier découpé sur la table, autour de (x, y), environ 60 × 10 à s=1."""
+    c = ''.join(f'<path d="{d}" fill="#FFFFFF" stroke="#9FB0BF" stroke-width=".7" stroke-linejoin="round"/>'
+                for d in ('M-28 0 L-20 -5 L-17 0 Z', 'M-10 0 L-4 -3.5 L-1 -1 L-6 0 Z', 'M6 0 L10 -6 L15 -2 L13 0 Z', 'M20 0 L27 -3 L29 0 Z'))
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def fenetre_pluie(x, y, w=110, h=90):
+    """À poser sur la fenêtre de cuisine() ou de salon() dont le vitrage a son coin haut gauche en (x, y) :
+    ciel gris de redoux, nuages, pluie en biais et gouttes sur la vitre. Redessine les croisillons par-dessus."""
+    import random
+    rnd = random.Random(27)
+    ciel = (f'M{x} {y} L{x + w} {y} L{x + w} {y + 46} C{x + 70} {y + 54} {x + 30} {y + 48} {x} {y + 58} Z')
+    s = (f'<path d="{ciel}" fill="#8C9AA8" opacity=".55"/>'
+         + nuage(x + 4, y + 4, .62, '#A9B4BE') + nuage(x + 58, y + 10, .56, '#B7C0C8'))
+    traits = ''
+    for _ in range(22):
+        px, py = rnd.uniform(x + 4, x + w - 6), rnd.uniform(y + 4, y + h - 12)
+        traits += f'M{px:.1f} {py:.1f} l-2.6 7.5 '
+    s += f'<path d="{traits}" stroke="#5E7C99" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>'
+    s += ''.join(f'<ellipse cx="{rnd.uniform(x + 6, x + w - 6):.1f}" cy="{rnd.uniform(y + 6, y + h - 6):.1f}" rx="1.3" ry="1.9" fill="#DCE8F2" opacity=".85"/>' for _ in range(8))
+    s += f'<path d="M{x + w / 2} {y} L{x + w / 2} {y + h} M{x} {y + h / 2} L{x + w} {y + h / 2}" stroke="#8A5A2B" stroke-width="4"/>'
+    return s
+
+
+def robot_aspirateur(x, y, s=1, sx=None, actif=False, plein=False):
+    """Robot aspirateur rond vu un peu de dessus, tourné vers la gauche (brosse latérale à l'avant gauche),
+    posé en (x, y) (milieu du dessous), environ 64 × 24 à s=1. actif=True : voyant vert et brosse qui tourne.
+    plein=True : des flocons de papier débordent du dessus. sx=-s : tourné vers la droite."""
+    sx = s if sx is None else sx
+    c = ('<ellipse cx="0" cy="0" rx="31" ry="3.2" fill="#000" opacity=".18"/>'
+         '<path d="M-30 -15 L-30 -8 A30 8 0 0 0 30 -8 L30 -15 Z" fill="#6B6F73"/>'
+         '<path d="M-30 -15 L-30 -8 A30 8 0 0 0 -12 -.67 L-12 -7.67 A30 8 0 0 1 -30 -15 Z" fill="#3A3F44"/>'
+         '<ellipse cx="0" cy="-15" rx="30" ry="8" fill="#DADCDF" stroke="#888780" stroke-width=".8"/>'
+         '<ellipse cx="2" cy="-15" rx="20" ry="5" fill="none" stroke="#B4B2A9" stroke-width=".8"/>'
+         '<rect x="-7" y="-21" width="14" height="5" fill="#2C2C2A"/><ellipse cx="0" cy="-21" rx="7" ry="2.6" fill="#444441"/>'
+         f'<ellipse cx="-17" cy="-14" rx="2.2" ry="1.3" fill="{"#5CC98A" if actif else "#888780"}"/>')
+    if actif:
+        c += '<ellipse cx="-17" cy="-14" rx="4.5" ry="2.8" fill="#5CC98A" opacity=".3"/>'
+    c += ('<g stroke="#5F5E5A" stroke-width="1.1" stroke-linecap="round">'
+          '<path d="M-25 -1 L-33 -3 M-25 -1 L-29 3.5 M-25 -1 L-20 2.5 M-25 -1 L-24 -5"/></g>'
+          '<circle cx="-25" cy="-1" r="1.6" fill="#2C2C2A"/>')
+    if actif:
+        c += '<path d="M-35 -6 A10 5 0 0 0 -33 4 M-17 4.5 A10 5 0 0 0 -16 -4" stroke="#888780" stroke-width=".9" fill="none" stroke-linecap="round"/>'
+    if plein:
+        c += (flocon_papier(-9, -25, 8, 10) + flocon_papier(11, -26, 9, 35) + flocon_papier(1, -30, 7, 20)
+              + flocon_papier(19, -20, 6, 5))
+    return f'<g transform="translate({x},{y}) scale({sx},{s})">{c}</g>'
