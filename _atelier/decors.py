@@ -1690,3 +1690,124 @@ def robot_aspirateur(x, y, s=1, sx=None, actif=False, plein=False):
         c += (flocon_papier(-9, -25, 8, 10) + flocon_papier(11, -26, 9, 35) + flocon_papier(1, -30, 7, 20)
               + flocon_papier(19, -20, 6, 5))
     return f'<g transform="translate({x},{y}) scale({sx},{s})">{c}</g>'
+
+
+# ------------------------------------------------------------ Journée du court métrage (ajoutés le 2026-12-28)
+def drap_ecran(x0, x1, y=74, bas=326, fente=None, sombre=False):
+    """Drap blanc tendu sur une corde en guise d'écran de cinéma, de x0 à x1, du haut y jusqu'à l'ourlet (bas, ondulé).
+    La corde passe un peu au-dessus de y, accrochée à deux clous ; quatre pinces à linge tiennent le drap.
+    fente=x : le drap est fait de deux pans qui se rejoignent en x (fine couture verticale).
+    sombre=True : le salon est dans le noir, le drap prend une teinte bleutée."""
+    tissu, pli = ('#8E95A6', '#6E7586') if sombre else ('#FBFAF6', '#D6D2C6')
+    n = 6
+    pas = (x1 - x0) / n
+    ourlet = ''.join(f' Q{x1 - pas * (k + .5):.1f} {bas + (4 if k % 2 == 0 else -2)} {x1 - pas * (k + 1):.1f} {bas}' for k in range(n))
+    s = (f'<path d="M{x0 - 6} {y - 5} Q{(x0 + x1) / 2} {y + 1} {x1 + 6} {y - 5}" stroke="#5F5E5A" stroke-width="1.6" fill="none"/>'
+         f'<circle cx="{x0 - 6}" cy="{y - 5}" r="2.2" fill="#888780"/><circle cx="{x1 + 6}" cy="{y - 5}" r="2.2" fill="#888780"/>'
+         f'<path d="M{x0} {y - 3} Q{(x0 + x1) / 2} {y + 3} {x1} {y - 3} L{x1 + 2} {bas}{ourlet} Z" fill="{tissu}" stroke="{pli}" stroke-width="1.2" stroke-linejoin="round"/>'
+         + ''.join(f'<path d="M{x0 + pas * k:.1f} {y + 8} Q{x0 + pas * k + 3:.1f} {(y + bas) / 2:.1f} {x0 + pas * k - 1:.1f} {bas - 4}" stroke="{pli}" stroke-width="1" fill="none" opacity=".7"/>'
+                   for k in (1, 2, 4, 5)))
+    if fente is not None:
+        s += f'<path d="M{fente} {y} L{fente + 1} {bas + 2}" stroke="{pli}" stroke-width="1.4"/>'
+    for k in range(4):
+        px = x0 + 10 + (x1 - x0 - 20) * k / 3
+        py = y - 4 + 3 * (1 - abs(2 * (px - x0) / (x1 - x0) - 1))
+        s += f'<rect x="{px - 2:.1f}" y="{py - 6:.1f}" width="4" height="10" rx="1" fill="#C98F55" stroke="#8A5A2B" stroke-width=".7"/>'
+    return s
+
+
+def film_train(x, y, w=150, h=112, avance=1.0, ident='film'):
+    """Image projetée d'un vieux film muet en noir et blanc : une locomotive à vapeur qui arrive de face en gare,
+    avec ses rails, son quai, sa fumée, des rayures de pellicule et un bord assombri. Coin haut gauche en (x, y), taille w × h.
+    avance (de .5 à 1) : plus la valeur est grande, plus la locomotive est proche et grande.
+    ident : préfixe des id SVG (dégradé et découpe), à changer si l'image apparaît deux fois dans la même case."""
+    k = avance
+    loco = ('<path d="M62 2 C48 -6 34 4 40 12 C26 12 26 26 40 24 C46 30 58 26 60 20 C70 26 84 18 78 10 C86 4 74 -4 62 2 Z" fill="#EFEDE6"/>'
+            '<rect x="44" y="26" width="72" height="48" fill="#6A6862"/>'
+            '<rect x="49" y="32" width="11" height="13" fill="#CFCCC2"/><rect x="100" y="32" width="11" height="13" fill="#CFCCC2"/>'
+            '<rect x="40" y="21" width="80" height="7" rx="2" fill="#4A4843"/>'
+            '<circle cx="80" cy="60" r="25" fill="#3F3D39"/><circle cx="80" cy="60" r="18" fill="#55534D" stroke="#2E2C29" stroke-width="1.5"/>'
+            '<path d="M72 60 L88 60 M80 52 L80 68" stroke="#2E2C29" stroke-width="2" stroke-linecap="round"/><circle cx="80" cy="60" r="2.5" fill="#8A8880"/>'
+            '<rect x="73" y="14" width="14" height="24" fill="#33312D"/><rect x="69.5" y="11" width="21" height="6" rx="1.5" fill="#2E2C29"/>'
+            '<circle cx="80" cy="40" r="4.5" fill="#F7F5EF"/><circle cx="80" cy="40" r="8" fill="#F7F5EF" opacity=".35"/>'
+            '<rect x="44" y="83" width="72" height="8" fill="#2E2C29"/>'
+            '<circle cx="51" cy="87" r="5" fill="#77756E" stroke="#2E2C29" stroke-width="1.2"/><circle cx="109" cy="87" r="5" fill="#77756E" stroke="#2E2C29" stroke-width="1.2"/>'
+            '<circle cx="62" cy="79" r="3" fill="#F7F5EF"/><circle cx="98" cy="79" r="3" fill="#F7F5EF"/>'
+            '<ellipse cx="57" cy="99" rx="7" ry="7.5" fill="#2E2C29"/><ellipse cx="103" cy="99" rx="7" ry="7.5" fill="#2E2C29"/>'
+            '<path d="M60 91 L100 91 L109 106 L51 106 Z" fill="#3F3D39"/><path d="M66 92 L62 105 M74 92 L72 105 M80 92 L80 105 M86 92 L88 105 M94 92 L98 105" stroke="#2E2C29" stroke-width="1.3"/>')
+    c = (f'<defs><clipPath id="{ident}-cadre"><rect width="160" height="120"/></clipPath>'
+         f'<radialGradient id="{ident}-bord" cx=".5" cy=".5" r=".72"><stop offset=".55" stop-color="#2C2C2A" stop-opacity="0"/><stop offset="1" stop-color="#2C2C2A" stop-opacity=".55"/></radialGradient></defs>'
+         '<rect x="-5" y="-5" width="170" height="130" rx="6" fill="#FFF6CC" opacity=".55"/>'
+         f'<g clip-path="url(#{ident}-cadre)">'
+         '<rect width="160" height="120" fill="#D9D6CC"/><rect y="62" width="160" height="58" fill="#A9A69C"/>'
+         '<path d="M98 62 L160 57 L160 120 L122 120 Z" fill="#C3C0B6"/><path d="M98 62 L122 120" stroke="#8A8880" stroke-width="1.2"/>'
+         '<path d="M0 59 L60 62 L36 120 L0 120 Z" fill="#BAB7AD"/><path d="M60 62 L36 120" stroke="#8A8880" stroke-width="1.2"/>'
+         '<path d="M102 0 L160 0 L160 30 L110 21 Z" fill="#7C7A72"/><path d="M126 25 L126 62 M146 28 L146 60" stroke="#7C7A72" stroke-width="2.5"/>'
+         '<path d="M70 62 L52 120 M90 62 L108 120" stroke="#5F5D57" stroke-width="2"/>'
+         + ''.join(f'<path d="M{80 - (10 + 30 * t):.1f} {62 + 58 * t:.1f} L{80 + (10 + 30 * t):.1f} {62 + 58 * t:.1f}" stroke="#6E6C66" stroke-width="1.4"/>'
+                   for t in (.15, .35, .58, .85))
+         + f'<g transform="translate(80,106) scale({k}) translate(-80,-106)">{loco}</g>'
+         '<path d="M23 0 L22 48 M23 70 L24 120 M131 0 L132 120 M88 0 L88 26" stroke="#FFFFFF" stroke-width=".8" opacity=".55"/>'
+         '<circle cx="34" cy="30" r="1.2" fill="#2C2C2A" opacity=".5"/><circle cx="140" cy="88" r="1" fill="#2C2C2A" opacity=".5"/><circle cx="116" cy="16" r=".9" fill="#2C2C2A" opacity=".45"/>'
+         f'<rect width="160" height="120" fill="url(#{ident}-bord)"/></g>')
+    return f'<g transform="translate({x},{y}) scale({w / 160:.4f},{h / 120:.4f})">{c}</g>'
+
+
+def projecteur(x, y, s=1, allume=False):
+    """Projecteur de cinéma à l'ancienne, à deux bobines, posé en (x, y) (milieu du dessous), objectif tourné vers la gauche.
+    Environ 58 × 50 à s=1 ; le centre de l'objectif est en (x - 31 × s, y - 15 × s). allume=True : objectif lumineux."""
+    import math
+    c = ('<rect x="-24" y="-4" width="48" height="4" rx="1.5" fill="#3A3F44"/>'
+         '<rect x="-20" y="-27" width="40" height="24" rx="3" fill="#4A4F55"/><rect x="-16" y="-23" width="20" height="16" rx="2" fill="#5A6066"/>'
+         '<path d="M8 -22 L16 -22 M8 -18 L16 -18 M8 -14 L16 -14 M8 -10 L16 -10" stroke="#3A3F44" stroke-width="1.4"/>'
+         '<rect x="-30" y="-20" width="11" height="10" rx="1.5" fill="#2C2C2A"/>'
+         '<path d="M20 -15 L27 -10" stroke="#2C2C2A" stroke-width="2"/><circle cx="27.5" cy="-9.5" r="2" fill="#C0392B"/>'
+         '<path d="M-10 -27 L-10 -32 M11 -27 L11 -32" stroke="#2C2C2A" stroke-width="2.4"/>'
+         '<path d="M-10 -48 L-19 -23 M11 -48 L-19 -21" stroke="#2C2C2A" stroke-width="1.2" fill="none"/>')
+    for cx in (-10, 11):
+        c += (f'<circle cx="{cx}" cy="-41" r="11" fill="#6B6F73" stroke="#2C2C2A" stroke-width="1.4"/>'
+              + ''.join(f'<circle cx="{cx + 6 * math.cos(a):.1f}" cy="{-41 + 6 * math.sin(a):.1f}" r="2.4" fill="#3A3F44"/>' for a in (-math.pi / 2, math.pi / 6, 5 * math.pi / 6))
+              + f'<circle cx="{cx}" cy="-41" r="1.8" fill="#2C2C2A"/>')
+    if allume:
+        c += ('<circle cx="-31" cy="-15" r="9" fill="#FFF6CC" opacity=".45"/>'
+              '<ellipse cx="-31" cy="-15" rx="2.4" ry="5" fill="#FFF6CC"/>')
+    else:
+        c += '<ellipse cx="-31" cy="-15" rx="2.4" ry="5" fill="#85B7EB" stroke="#2C2C2A" stroke-width=".8"/>'
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def faisceau(source, x0, y0, x1, y1, opacite=.2, graine=8):
+    """Faisceau de lumière du projecteur, de source (x, y) vers l'image (x0, y0)–(x1, y1), avec quelques poussières.
+    À dessiner avant l'image : seule la partie entre l'objectif et l'image reste visible."""
+    import random
+    rnd = random.Random(graine)
+    sx, sy = source
+    s = f'<path d="M{sx} {sy} L{x0} {y1} L{x0} {y0} L{x1} {y0} L{x1} {y1} Z" fill="#FFF6CC" opacity="{opacite}"/>'
+    for _ in range(9):
+        t, u = rnd.uniform(.08, .85), rnd.uniform(.1, .9)
+        px, py = sx + (x0 + (x1 - x0) * u - sx) * t, sy + (y1 - sy) * t
+        s += f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{rnd.choice([.8, 1, 1.3])}" fill="#FFF6CC" opacity=".8"/>'
+    return s
+
+
+def penombre(opacite=.68, couleur='#0F1A2E'):
+    """Voile sombre sur toute la case : la pièce est dans le noir. À poser sur le décor, avant ce qui reste éclairé."""
+    return f'<rect width="400" height="400" fill="{couleur}" opacity="{opacite}"/>'
+
+
+def bol_popcorn(x, y, s=1, vole=False):
+    """Bol à rayures rouges et blanches rempli de pop-corn, posé en (x, y) (milieu du dessous), environ 32 × 24 à s=1.
+    vole=True : des grains de pop-corn sautent de chaque côté du bol et bien au-dessus (sans cacher le visage de qui le tient)."""
+    grain = lambda gx, gy: (f'<g transform="translate({gx},{gy})"><circle cx="-1.6" cy=".4" r="2.4"/><circle cx="1.6" cy=".6" r="2.3"/>'
+                            '<circle cx="0" cy="-1.6" r="2.4"/></g>')
+    c = '<g fill="#FFF8E1" stroke="#E0C77A" stroke-width=".6">' + ''.join(grain(gx, gy) for gx, gy in
+                                                                         [(-11, -17), (-6, -20), (0, -18), (6, -21), (11, -17), (-3, -24), (4, -26), (-8, -15), (8, -15)])
+    if vole:
+        c += ''.join(grain(gx, gy) for gx, gy in [(-30, -30), (30, -36), (-34, -54), (33, -60), (-16, -80), (14, -86)])
+    c += '</g>'
+    c += '<path d="M-16 -15 L16 -15 L11 0 L-11 0 Z" fill="#F7F5EF" stroke="#B3261E" stroke-width="1"/>'
+    for k in range(4):
+        a, b = -16 + 8 * k, -11 + 5.5 * k
+        c += f'<path d="M{a + 2} -15 L{a + 6} -15 L{b + 4.1} 0 L{b + 1.4} 0 Z" fill="#E8473F"/>'
+    c += '<path d="M-17 -15 L17 -15" stroke="#B3261E" stroke-width="2" stroke-linecap="round"/>'
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
