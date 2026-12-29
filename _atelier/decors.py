@@ -1811,3 +1811,133 @@ def bol_popcorn(x, y, s=1, vole=False):
         c += f'<path d="M{a + 2} -15 L{a + 6} -15 L{b + 4.1} 0 L{b + 1.4} 0 Z" fill="#E8473F"/>'
     c += '<path d="M-17 -15 L17 -15" stroke="#B3261E" stroke-width="2" stroke-linecap="round"/>'
     return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+# ------------------------------------------------------------ Journée du tic-tac (ajoutés le 2026-12-29)
+POLICE_FEUTRE = "'Comic Sans MS','Chalkboard SE','Segoe Print',cursive"
+
+
+def horloge(x, y, r=24, heure=10, minute=10):
+    """Horloge murale ronde centrée en (x, y), de rayon r (cadre en bois compris) : cadran crème, 12 repères et deux aiguilles."""
+    import math
+    c = (f'<circle cx="0" cy="2.5" r="{r + 1}" fill="#000" opacity=".12"/>'
+         f'<circle cx="0" cy="0" r="{r}" fill="#8A5A2B"/><circle cx="0" cy="0" r="{r * .84:.1f}" fill="#FFFDF6"/>')
+    for i in range(12):
+        a = i * math.pi / 6
+        l0, l1 = r * .74, r * (.56 if i % 3 == 0 else .66)
+        c += (f'<line x1="{math.sin(a) * l0:.1f}" y1="{-math.cos(a) * l0:.1f}" x2="{math.sin(a) * l1:.1f}" y2="{-math.cos(a) * l1:.1f}" '
+              f'stroke="#5F5E5A" stroke-width="{r * (.07 if i % 3 == 0 else .04):.1f}" stroke-linecap="round"/>')
+
+    def aiguille(a, l, e):
+        return (f'<line x1="0" y1="0" x2="{math.sin(a) * l:.1f}" y2="{-math.cos(a) * l:.1f}" '
+                f'stroke="#2C2C2A" stroke-width="{e:.1f}" stroke-linecap="round"/>')
+    c += aiguille((heure % 12 + minute / 60) * math.pi / 6, r * .4, r * .1) + aiguille(minute * math.pi / 30, r * .62, r * .065)
+    c += f'<circle cx="0" cy="0" r="{r * .09:.1f}" fill="#E8473F"/>'
+    return f'<g transform="translate({x},{y})">{c}</g>'
+
+
+def _griffonnage(x0, x1, y, couleur='#2B4C8C', e=1.0, n=5):
+    """Ligne d'écriture illisible, en vaguelettes, de x0 à x1."""
+    pas = (x1 - x0) / n
+    d = f'M{x0:.1f} {y:.1f}' + ''.join(f' q{pas / 2:.1f} {-1.3 if k % 2 else 1.3} {pas:.1f} 0' for k in range(n))
+    return f'<path d="{d}" stroke="{couleur}" stroke-width="{e}" fill="none" stroke-linecap="round"/>'
+
+
+def case_a_cocher(x, y, b, cochee=False):
+    """Case carrée de côté b, coin haut gauche en (x, y) ; cochee=True : grande coche verte qui déborde un peu."""
+    s = (f'<rect x="{x:.1f}" y="{y:.1f}" width="{b:.1f}" height="{b:.1f}" rx="1" fill="#FFFFFF" '
+         f'stroke="#2C2C2A" stroke-width="{max(.6, b * .1):.1f}"/>')
+    if cochee:
+        s += (f'<path d="M{x + b * .1:.1f} {y + b * .5:.1f} L{x + b * .42:.1f} {y + b * .88:.1f} L{x + b * 1.18:.1f} {y - b * .32:.1f}" '
+              f'stroke="#2E9E4F" stroke-width="{b * .26:.1f}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
+    return s
+
+
+def hauteur_liste(n, taille=12, titre=True):
+    """Hauteur d'une liste() de n lignes."""
+    return 12 + (taille * 1.5 if titre else 0) + n * taille * 1.55 + 2
+
+
+def liste(x, y, w, lignes, coches=(), titre=None, taille=12, angle=0):
+    """Liste de choses à faire écrite au feutre : coin haut gauche en (x, y), largeur w, hauteur hauteur_liste(len(lignes), taille, titre).
+    Chaque ligne a sa case à cocher ; coches : numéros (à partir de 0) des lignes cochées en vert. Une ligne vide '' est un griffonnage.
+    titre : en rouge et souligné. angle : inclinaison en degrés autour du centre."""
+    lh = taille * 1.55
+    h = hauteur_liste(len(lignes), taille, bool(titre))
+    cx, cy = x + w / 2, y + h / 2
+    c = f'<rect x="{x}" y="{y}" width="{w}" height="{h:.1f}" rx="2" fill="#FFFDF6" stroke="#8E8B82" stroke-width="1.2"/>'
+    y0 = y + 6
+    if titre:
+        tw = len(titre) * taille * .55
+        c += (f'<text x="{cx:.1f}" y="{y0 + taille * 1.02:.1f}" text-anchor="middle" font-family="{POLICE_FEUTRE}" font-size="{taille}" '
+              f'font-weight="700" fill="#C0392B">{titre}</text>'
+              f'<path d="M{cx - tw / 2:.1f} {y0 + taille * 1.3:.1f} L{cx + tw / 2:.1f} {y0 + taille * 1.25:.1f}" stroke="#C0392B" stroke-width="1.1" stroke-linecap="round"/>')
+        y0 += taille * 1.5
+    b = taille * .78
+    for i, l in enumerate(lignes):
+        ly = y0 + i * lh
+        bx, by = x + 6, ly + (lh - b) / 2
+        tx = bx + b + taille * .45
+        if l:
+            c += (f'<text x="{tx:.1f}" y="{ly + lh / 2 + taille * .36:.1f}" font-family="{POLICE_FEUTRE}" font-size="{taille}" '
+                  f'font-weight="700" fill="#2B4C8C">{l}</text>')
+        else:
+            c += _griffonnage(tx, x + w - 6, ly + lh / 2, n=3)
+        c += case_a_cocher(bx, by, b, i in coches)
+    return f'<g transform="rotate({angle} {cx:.1f} {cy:.1f})">{c}</g>'
+
+
+def liste_longue(x, y, w=36, sol=372, long=70, titre='2026', lignes=(), taille=11):
+    """Liste interminable : bande de papier de largeur w qui pend depuis son coin haut gauche (x, y), là où on la tient,
+    jusqu'au sol (sol = niveau des pieds), puis se déroule par terre vers la droite sur long pixels et finit en rouleau.
+    En haut : le titre en rouge et les lignes lisibles, avec leurs cases vides ; ensuite des griffonnages jusqu'en bas."""
+    x1, fin = x + w, x + w + long
+    d = (f'M{x} {y} L{x1} {y} L{x1} {sol - 3} L{fin} {sol - 3} L{fin} {sol + 9} '
+         f'L{x + 8} {sol + 9} Q{x} {sol + 9} {x} {sol + 1} Z')
+    c = (f'<path d="M{x + 4} {sol + 10} L{fin} {sol + 10}" stroke="#000" stroke-width="2.5" opacity=".12"/>'
+         f'<path d="{d}" fill="#FFFDF6" stroke="#8E8B82" stroke-width="1.2" stroke-linejoin="round"/>'
+         f'<path d="M{x + 1} {sol - 3} L{x1} {sol - 3}" stroke="#D8D4C8" stroke-width="1"/>')
+    y0 = y + 5
+    if titre:
+        tt = min(taille, w / (len(titre) * .62))
+        c += (f'<text x="{x + w / 2:.1f}" y="{y0 + tt:.1f}" text-anchor="middle" font-family="{POLICE_FEUTRE}" font-size="{tt:.1f}" '
+              f'font-weight="700" fill="#C0392B">{titre}</text>')
+        y0 += tt * 1.5
+    lh = taille * 1.55
+    b = taille * .72
+    for l in lignes:
+        c += case_a_cocher(x + 5, y0 + (lh - b) / 2, b)
+        c += (f'<text x="{x + 5 + b + taille * .45:.1f}" y="{y0 + lh / 2 + taille * .36:.1f}" font-family="{POLICE_FEUTRE}" '
+              f'font-size="{taille}" font-weight="700" fill="#2B4C8C">{l}</text>')
+        y0 += lh
+    pas = 9.5
+    bb = min(6.0, b)
+    while y0 + pas < sol - 6:
+        c += case_a_cocher(x + 5, y0 + (pas - bb) / 2, bb)
+        c += _griffonnage(x + 5 + bb + 3, x1 - 5, y0 + pas / 2, e=.9, n=4 if w > 60 else 2)
+        y0 += pas
+    tx = x1 + 6
+    while tx < fin - 9:
+        c += f'<path d="M{tx:.1f} {sol - .5} l-1.2 7" stroke="#2B4C8C" stroke-width=".9" stroke-linecap="round" opacity=".75"/>'
+        tx += 6.5
+    c += (f'<circle cx="{fin}" cy="{sol + 3}" r="7" fill="#F3EFE3" stroke="#8E8B82" stroke-width="1.2"/>'
+          f'<path d="M{fin} {sol + 3} m-1.5 0 a1.5 1.5 0 1 1 3 0 a3 3 0 1 1 -6 0 a4.5 4.5 0 1 1 9 0" stroke="#B4B2A9" stroke-width=".9" fill="none"/>')
+    return c
+
+
+def corbeille(x, y, s=1, pleine=True):
+    """Corbeille à papier en osier posée en (x, y) (milieu du dessous), environ 34 × 36 à s=1.
+    pleine=True : des boules de papier froissé dépassent, et un bout de longue liste pend par-dessus le bord."""
+    c = ''
+    if pleine:
+        for bx, by, r in [(-8, -37, 7.5), (6, -39, 8), (-1, -43, 6.5)]:
+            c += (f'<circle cx="{bx}" cy="{by}" r="{r}" fill="#FFFDF6" stroke="#8E8B82" stroke-width="1"/>'
+                  f'<path d="M{bx - r * .6:.1f} {by - r * .1:.1f} l{r * .4:.1f} {r * .3:.1f} l{r * .3:.1f} {-r * .5:.1f} l{r * .5:.1f} {r * .4:.1f} '
+                  f'M{bx - r * .2:.1f} {by + r * .5:.1f} l{r * .3:.1f} {-r * .3:.1f}" stroke="#B4B2A9" stroke-width=".8" fill="none"/>')
+    c += '<path d="M-17 -36 L17 -36 L13 0 L-13 0 Z" fill="#C9A25E" stroke="#8A6A30" stroke-width="1.2" stroke-linejoin="round"/>'
+    c += ''.join(f'<path d="M{-14 + 7 * i} -34 L{-11 + 5.5 * i:.1f} -2" stroke="#A88440" stroke-width="1"/>' for i in range(5))
+    c += '<path d="M-15.5 -18 L15.5 -18" stroke="#A88440" stroke-width="1"/><rect x="-18.5" y="-38.5" width="37" height="5" rx="2.5" fill="#A88440"/>'
+    if pleine:
+        c += ('<path d="M4 -40 L13 -40 Q16 -40 16 -36 L17 -6 L9 -6 L8.5 -35 Q8.5 -37 4 -37 Z" fill="#FFFDF6" stroke="#8E8B82" stroke-width="1" stroke-linejoin="round"/>'
+              + ''.join(f'<path d="M10.5 {-32 + 6 * k} l2 0 M13.6 {-32 + 6 * k} l2 0" stroke="#2B4C8C" stroke-width=".9" stroke-linecap="round"/>' for k in range(4)))
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
