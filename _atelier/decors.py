@@ -1941,3 +1941,105 @@ def corbeille(x, y, s=1, pleine=True):
         c += ('<path d="M4 -40 L13 -40 Q16 -40 16 -36 L17 -6 L9 -6 L8.5 -35 Q8.5 -37 4 -37 Z" fill="#FFFDF6" stroke="#8E8B82" stroke-width="1" stroke-linejoin="round"/>'
               + ''.join(f'<path d="M10.5 {-32 + 6 * k} l2 0 M13.6 {-32 + 6 * k} l2 0" stroke="#2B4C8C" stroke-width=".9" stroke-linecap="round"/>' for k in range(4)))
     return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+# ------------------------------------------------------------ Gudde Rutsch, le verglas (ajoutés le 2026-12-30)
+def calendrier_mural(x, y, jour='30', mois='DÉC', s=1):
+    """Éphéméride accrochée à un clou : coin haut gauche du bloc en (x, y), environ 44 × 50 à s=1, clou en (x + 22, y - 4)."""
+    c = ('<circle cx="22" cy="-4" r="2.2" fill="#5F5E5A"/>'
+         '<rect x="1.5" y="3.5" width="44" height="50" rx="3" fill="#000" opacity=".1"/>'
+         '<rect x="0" y="2" width="44" height="50" rx="3" fill="#FFFDF6" stroke="#8E8B82" stroke-width="1.4"/>'
+         '<path d="M0 17 L0 5 Q0 2 3 2 L41 2 Q44 2 44 5 L44 17 Z" fill="#C0392B"/>'
+         + ''.join(f'<circle cx="{10 + 8 * k}" cy="5" r="1.3" fill="#FFFDF6"/>' for k in range(4))
+         + f'<text x="22" y="14.5" text-anchor="middle" font-family="{POLICE_BULLE}" font-size="9" font-weight="800" fill="#FFFFFF">{mois}</text>'
+         f'<text x="22" y="44" text-anchor="middle" font-family="{POLICE_BULLE}" font-size="23" font-weight="900" fill="#2C2C2A">{jour}</text>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def facade_jour(x0, x1, toit=122, sol=372, glacons=True):
+    """Mur en bardage de la maison, de jour, vu de l'extérieur, de x0 à x1, avec le bord du toit enneigé en y=toit
+    (arrondi au bout droit) et, si glacons=True, des petits glaçons sous la gouttière."""
+    s = (f'<rect x="{x0}" y="{toit}" width="{x1 - x0}" height="{sol - toit}" fill="url(#clad)"/>'
+         f'<rect x="{x1 - 5}" y="{toit}" width="5" height="{sol - toit}" fill="#854F0B"/>'
+         f'<rect x="{x0}" y="{sol - 14}" width="{x1 - x0}" height="14" fill="#5F5E5A"/>'
+         f'<rect x="{x0 - 12}" y="{toit - 8}" width="{x1 - x0 + 24}" height="12" fill="#2C2C2A"/>'
+         f'<path d="M{x0 - 14} {toit - 6} Q{x0 - 12} {toit - 20} {x0 + 6} {toit - 20} L{x1 + 4} {toit - 20} '
+         f'Q{x1 + 14} {toit - 20} {x1 + 14} {toit - 6} Z" fill="#F7F5EF"/>')
+    if glacons:
+        n = max(2, int((x1 - x0) / 22))
+        for k in range(n):
+            gx = x0 + 8 + k * (x1 - x0 - 16) / max(1, n - 1)
+            l = (9, 15, 7, 12)[k % 4]
+            s += (f'<path d="M{gx - 3:.1f} {toit + 4} L{gx:.1f} {toit + 4 + l} L{gx + 3:.1f} {toit + 4} Z" '
+                  'fill="#DDEEFA" stroke="#85B7EB" stroke-width=".8" stroke-linejoin="round"/>')
+    return s
+
+
+def porte_entree_ouverte(x, y=180, w=78, sol=372, contenu='', couleur='#3F5E4B'):
+    """Porte d'entrée ouverte vue de l'extérieur, de jour : embrasure de w de large, coin haut gauche en (x, y),
+    entrée éclairée derrière, battant rabattu à droite vers l'intérieur. contenu : un personnage sur le seuil,
+    pieds en y=sol (il est coupé au bord de l'embrasure)."""
+    ident = f'entree{int(x)}-{int(y)}'
+    return (f'<defs><clipPath id="{ident}"><rect x="{x}" y="{y}" width="{w}" height="{sol - y}"/></clipPath></defs>'
+            f'<rect x="{x - 7}" y="{y - 7}" width="{w + 14}" height="{sol - y + 7}" fill="#F7F5EF"/>'
+            f'<rect x="{x}" y="{y}" width="{w}" height="{sol - y}" fill="#FBE3AE"/>'
+            f'<rect x="{x}" y="{sol - 30}" width="{w}" height="30" fill="#D9B98A"/>'
+            f'<path d="M{x + w - 15} {y + 6} L{x + w} {y} L{x + w} {sol} L{x + w - 15} {sol - 8} Z" fill="{couleur}"/>'
+            f'<rect x="{x + w - 13}" y="{y + 92}" width="4" height="12" rx="1.5" fill="#D3D1C7"/>'
+            f'<rect x="{x - 10}" y="{sol - 3}" width="{w + 20}" height="8" rx="2" fill="#888780"/>'
+            f'<g clip-path="url(#{ident})">{contenu}</g>')
+
+
+def allee_verglas(x0, x1, y=372, h=22):
+    """Allée verglacée qui brille, de x0 à x1, posée sur la neige : dessus vers y - 4 (là où l'on pose les pieds), h d'épaisseur."""
+    w = x1 - x0
+    s = (f'<path d="M{x0} {y - 2} C{x0 + w * .35:.0f} {y - 7} {x0 + w * .7:.0f} {y - 1} {x1} {y - 6} '
+         f'L{x1} {y + h} C{x0 + w * .6:.0f} {y + h + 4} {x0 + w * .3:.0f} {y + h - 2} {x0} {y + h + 2} Z" '
+         'fill="#CFE6F5" stroke="#9CC7E6" stroke-width="1.5"/>')
+    for t in (.06, .2, .35, .5, .64, .79, .93):
+        xx = x0 + w * t
+        s += (f'<path d="M{xx:.0f} {y + 7} l9 -3.5 M{xx + 6:.0f} {y + 13} l5 -2" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>')
+    return s
+
+
+def sac_sel(x, y, s=1, angle=0):
+    """Sac de sel de déneigement bleu, étiquette « SEL », centré en (x, y), environ 34 × 50 à s=1, ouvert en haut."""
+    c = ('<path d="M-15 -18 Q-16 -22 -12 -23 L12 -23 Q16 -22 15 -18 L17 18 Q17 23 12 23 L-12 23 Q-17 23 -17 18 Z" fill="#4FA3E0" stroke="#2B6FA8" stroke-width="1.5"/>'
+         '<path d="M-12 -23 L-9 -28 L-4 -23.5 L1 -29 L5 -23.5 L10 -28 L12 -23 Z" fill="#7FBDEB" stroke="#2B6FA8" stroke-width="1.2" stroke-linejoin="round"/>'
+         '<rect x="-12" y="-9" width="24" height="16" rx="2" fill="#FFFFFF"/>'
+         f'<text x="0" y="3.8" text-anchor="middle" font-family="{POLICE_BULLE}" font-size="10.5" font-weight="900" fill="#2B6FA8">SEL</text>')
+    return f'<g transform="translate({x},{y}) rotate({angle}) scale({s})">{c}</g>'
+
+
+def grains_sel(x0, y0, x1, y1, n=14, graine=4, couleur='#FFFFFF', trait='#9FB0BF'):
+    """Grains de sel éparpillés dans le rectangle (x0, y0)–(x1, y1)."""
+    import random
+    rnd = random.Random(graine)
+    s = ''
+    for _ in range(n):
+        gx, gy, r = rnd.uniform(x0, x1), rnd.uniform(y0, y1), rnd.uniform(1.6, 2.6)
+        s += (f'<rect x="{gx:.1f}" y="{gy:.1f}" width="{r:.1f}" height="{r:.1f}" transform="rotate({rnd.uniform(0, 90):.0f} {gx:.1f} {gy:.1f})" '
+              f'fill="{couleur}" stroke="{trait}" stroke-width=".5"/>')
+    return s
+
+
+def congere(x0, x1, haut, sol=400):
+    """Tas de neige au bout de l'allée, de x0 à x1, sommet arrondi en y=haut, jusqu'en bas (sol).
+    À dessiner après un personnage pour l'enfoncer dedans, avec quelques paquets de neige projetés autour du sommet."""
+    w = x1 - x0
+    m = x0 + w / 2
+    s = (f'<path d="M{x0} {sol} C{x0 + w * .05:.0f} {haut + 34} {x0 + w * .22:.0f} {haut} {m:.0f} {haut} '
+         f'C{x1 - w * .22:.0f} {haut} {x1 - w * .05:.0f} {haut + 30} {x1} {sol} Z" fill="#FFFFFF" stroke="#C9D6E3" stroke-width="2"/>'
+         f'<path d="M{x0 + w * .2:.0f} {haut + 30} Q{x0 + w * .32:.0f} {haut + 18} {x0 + w * .44:.0f} {haut + 26}" stroke="#DCE6EF" stroke-width="2" fill="none" stroke-linecap="round"/>'
+         f'<path d="M{x0 + w * .58:.0f} {haut + 42} Q{x0 + w * .7:.0f} {haut + 30} {x0 + w * .82:.0f} {haut + 40}" stroke="#DCE6EF" stroke-width="2" fill="none" stroke-linecap="round"/>')
+    for dx, dy, r in [(-.36, -6, 5), (-.44, -18, 3.5), (-.3, -26, 2.6), (.34, -8, 4.5), (.42, -20, 3.2), (.3, -30, 2.2), (-.18, -12, 3)]:
+        s += f'<circle cx="{m + dx * w:.0f}" cy="{haut + dy}" r="{r}" fill="#FFFFFF" stroke="#C9D6E3" stroke-width="1"/>'
+    return s
+
+
+def carton_note(x, y, texte='10', w=44, h=34, baton=40, angle=0):
+    """Carton de note de jury au bout d'un bâton : bas du bâton en (x, y), là où on le tient (dessiner avant la patte ou la main)."""
+    c = (f'<path d="M0 4 L0 {-baton}" stroke="#8A5A2B" stroke-width="3.2" stroke-linecap="round"/>'
+         f'<rect x="{-w / 2}" y="{-baton - h}" width="{w}" height="{h}" rx="3" fill="#FFFDF6" stroke="#2C2C2A" stroke-width="2"/>'
+         f'<text x="0" y="{-baton - h / 2 + 9.5:.1f}" text-anchor="middle" font-family="{POLICE_BULLE}" font-size="27" font-weight="900" fill="#E8473F">{texte}</text>')
+    return f'<g transform="translate({x},{y}) rotate({angle})">{c}</g>'
