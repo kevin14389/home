@@ -2043,3 +2043,92 @@ def carton_note(x, y, texte='10', w=44, h=34, baton=40, angle=0):
          f'<rect x="{-w / 2}" y="{-baton - h}" width="{w}" height="{h}" rx="3" fill="#FFFDF6" stroke="#2C2C2A" stroke-width="2"/>'
          f'<text x="0" y="{-baton - h / 2 + 9.5:.1f}" text-anchor="middle" font-family="{POLICE_BULLE}" font-size="27" font-weight="900" fill="#E8473F">{texte}</text>')
     return f'<g transform="translate({x},{y}) rotate({angle})">{c}</g>'
+
+
+# ------------------------------------------------------------ Saint-Sylvestre (ajoutés le 2026-12-31)
+def chapeau_fete(x=0, y=-12, l=10, haut=30, angle=0, couleur='#D6409F', pois='#F5C542'):
+    """Chapeau pointu de fête à pois et à pompon, dans le repère d'un personnage, à ajouter après lui :
+    base centrée en (x, y), demi-largeur l, hauteur haut, penché de angle degrés (vers la droite si positif).
+    Pour papa : g(papa(...) + chapeau_fete(2, -12, 10, 30, 10), x, y, s) ; pour fiston : chapeau_fete(1, -3, 8.5, 25, -8) ;
+    pour le sanglier : chapeau_fete(-12.5, -20, 5.5, 16, -15)."""
+    c = (f'<path d="M{-l} 0 L0 {-haut} L{l} 0 Q0 {l * .3:.1f} {-l} 0 Z" fill="{couleur}"/>'
+         + ''.join(f'<circle cx="{l * dx:.1f}" cy="{-haut * dy:.1f}" r="{l * .16:.1f}" fill="{pois}"/>'
+                   for dx, dy in [(-.42, .22), (.38, .3), (-.08, .52), (.05, .74)])
+         + f'<path d="M{-l} 0 Q0 {l * .3:.1f} {l} 0" stroke="#FFFFFF" stroke-width="{l * .28:.1f}" fill="none" stroke-linecap="round"/>'
+         + f'<circle cx="0" cy="{-haut}" r="{l * .36:.1f}" fill="{pois}"/>')
+    return f'<g transform="translate({x},{y}) rotate({angle})">{c}</g>'
+
+
+def feu_artifice(x, y, r=18, couleur='#F5C542', rayons=12, trainee=True):
+    """Gerbe de feu d'artifice centrée en (x, y), de rayon r : halo, rayons et étincelles au bout.
+    trainee=True : la traînée pointillée de la fusée, en dessous."""
+    import math
+    s = ''
+    if trainee:
+        s += (f'<path d="M{x - r * .15:.1f} {y + r * 2.4:.1f} Q{x + r * .1:.1f} {y + r * 1.2:.1f} {x:.1f} {y + r * .35:.1f}" '
+              f'stroke="{couleur}" stroke-width="{max(.8, r * .05):.1f}" stroke-dasharray="{r * .12:.1f} {r * .1:.1f}" fill="none" opacity=".6"/>')
+    s += f'<circle cx="{x}" cy="{y}" r="{r * 1.15:.1f}" fill="{couleur}" opacity=".16"/>'
+    for i in range(rayons):
+        a = 2 * math.pi * i / rayons + .2
+        c, sn = math.cos(a), math.sin(a)
+        s += (f'<line x1="{x + c * r * .3:.1f}" y1="{y + sn * r * .3:.1f}" x2="{x + c * r * .82:.1f}" y2="{y + sn * r * .82:.1f}" '
+              f'stroke="{couleur}" stroke-width="{max(.8, r * .08):.1f}" stroke-linecap="round"/>'
+              f'<circle cx="{x + c * r:.1f}" cy="{y + sn * r:.1f}" r="{max(.7, r * .07):.1f}" fill="{couleur}"/>')
+    return s + f'<circle cx="{x}" cy="{y}" r="{max(1, r * .12):.1f}" fill="#FFFFFF"/>'
+
+
+def fenetre_nuit(x, y, feux=()):
+    """Fenêtre du salon en pleine nuit, même cadre que salon(fenetre=(x, y)) : vitrage de 110 × 90, coin haut gauche en (x, y),
+    ciel noir étoilé et Ardenne enneigée. À poser sur salon(fenetre=None).
+    feux : feux d'artifice dans le ciel, liste de (dx, dy, r, couleur) comptés depuis le coin du vitrage."""
+    ident = f'nuit{int(x)}-{int(y)}'
+    s = (f'<defs><clipPath id="{ident}"><rect x="{x}" y="{y}" width="110" height="90"/></clipPath></defs>'
+         f'<rect x="{x - 7}" y="{y - 7}" width="124" height="104" rx="4" fill="#8A5A2B"/>'
+         f'<rect x="{x}" y="{y}" width="110" height="90" fill="#13294A"/>'
+         f'<g clip-path="url(#{ident})">'
+         + ''.join(f'<circle cx="{x + dx}" cy="{y + dy}" r="1.1" fill="#B5D4F4"/>' for dx, dy in [(8, 10), (47, 6), (96, 12), (20, 40), (100, 38), (70, 30)])
+         + ''.join(feu_artifice(x + dx, y + dy, r, c) for dx, dy, r, c in feux)
+         + f'<path d="M{x} {y + 62} C{x + 30} {y + 52} {x + 70} {y + 58} {x + 110} {y + 50} L{x + 110} {y + 90} L{x} {y + 90} Z" fill="#C9D6E3"/>'
+         + pin_neige(x + 20, y + 62, .55, '#1F3D2A') + pin_neige(x + 88, y + 56, .5, '#1F3D2A')
+         + '</g>'
+         f'<path d="M{x + 55} {y} L{x + 55} {y + 90} M{x} {y + 45} L{x + 110} {y + 45}" stroke="#8A5A2B" stroke-width="4"/>'
+         f'<rect x="{x - 11}" y="{y + 90}" width="132" height="8" rx="2" fill="#A0743F"/>')
+    return s
+
+
+def globe(x, y, s=1):
+    """Globe terrestre sur son pied, posé en (x, y) (milieu du dessous), environ 40 × 56 à s=1 ; la boule est centrée en (x, y - 34 × s)."""
+    ident = f'globe{int(x)}-{int(y)}'
+    c = (f'<defs><clipPath id="{ident}"><circle cx="0" cy="-34" r="16"/></clipPath></defs>'
+         '<ellipse cx="0" cy="-2.5" rx="13" ry="3.5" fill="#6B4423"/>'
+         '<rect x="-2" y="-15" width="4" height="12" fill="#8A5A2B"/>'
+         '<circle cx="0" cy="-34" r="16" fill="#4FA3E0"/>'
+         f'<g clip-path="url(#{ident})" fill="#5CC98A">'
+         '<path d="M-14 -44 Q-8 -49 -2 -45 Q1 -40 -4 -37 Q-6 -31 -11 -33 Q-16 -37 -14 -44 Z"/>'
+         '<path d="M3 -40 Q9 -42 12 -37 Q13 -30 9 -24 Q6 -20 4 -25 Q2 -31 3 -40 Z"/>'
+         '<path d="M-6 -27 Q-1 -26 -2 -21 Q-6 -19 -8 -23 Z"/></g>'
+         '<path d="M-14 -40 Q0 -36 14 -40 M-15.5 -30 Q0 -26 15.5 -30" stroke="#FFFFFF" stroke-opacity=".35" stroke-width=".8" fill="none"/>'
+         '<circle cx="-6" cy="-40" r="4" fill="#FFFFFF" opacity=".25"/>'
+         '<path d="M0 -53.5 A19.5 19.5 0 0 1 0 -14.5" stroke="#C9A25E" stroke-width="2.6" fill="none"/>'
+         '<circle cx="0" cy="-53.5" r="1.6" fill="#C9A25E"/>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def canape(x, sol=372, w=200, couleur='#7A8FB0'):
+    """Canapé vu de face, centré en x, pieds au sol (sol = niveau des pieds des personnages), environ w × 120.
+    Accoudoirs de 30 de large, dessus en y = sol - 92 ; dessus de l'assise en y = sol - 62, où se pose un personnage allongé."""
+    x0, x1 = x - w / 2, x + w / 2
+    s = (f'<ellipse cx="{x}" cy="{sol - 1}" rx="{w / 2}" ry="5" fill="#000" opacity=".12"/>'
+         f'<rect x="{x0 + 16}" y="{sol - 12}" width="8" height="11" rx="2" fill="#5A3A1E"/>'
+         f'<rect x="{x1 - 24}" y="{sol - 12}" width="8" height="11" rx="2" fill="#5A3A1E"/>'
+         f'<rect x="{x0 + 12}" y="{sol - 120}" width="{w - 24}" height="74" rx="16" fill="{couleur}"/>'
+         f'<rect x="{x0 + 12}" y="{sol - 120}" width="{w - 24}" height="74" rx="16" fill="#000" opacity=".1"/>'
+         f'<path d="M{x} {sol - 114} L{x} {sol - 60}" stroke="#000" stroke-opacity=".16" stroke-width="1.6"/>'
+         f'<rect x="{x0 + 22}" y="{sol - 62}" width="{w - 44}" height="24" rx="8" fill="{couleur}"/>'
+         f'<path d="M{x} {sol - 60} L{x} {sol - 40}" stroke="#000" stroke-opacity=".16" stroke-width="1.6"/>'
+         f'<rect x="{x0 + 8}" y="{sol - 42}" width="{w - 16}" height="32" rx="6" fill="{couleur}"/>'
+         f'<rect x="{x0 + 8}" y="{sol - 42}" width="{w - 16}" height="32" rx="6" fill="#000" opacity=".16"/>')
+    for ax in (x0, x1 - 30):
+        s += (f'<rect x="{ax}" y="{sol - 92}" width="30" height="84" rx="14" fill="{couleur}"/>'
+              f'<path d="M{ax + 7} {sol - 86} Q{ax + 15} {sol - 90} {ax + 23} {sol - 86}" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="2" fill="none" stroke-linecap="round"/>')
+    return s
