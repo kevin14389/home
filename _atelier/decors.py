@@ -2132,3 +2132,68 @@ def canape(x, sol=372, w=200, couleur='#7A8FB0'):
         s += (f'<rect x="{ax}" y="{sol - 92}" width="30" height="84" rx="14" fill="{couleur}"/>'
               f'<path d="M{ax + 7} {sol - 86} Q{ax + 15} {sol - 90} {ax + 23} {sol - 86}" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="2" fill="none" stroke-linecap="round"/>')
     return s
+
+
+# ------------------------------------------------------------ Jour de l'An, les pralines (ajoutés le 2027-01-01)
+COULEURS_PRALINES = ('#5A3317', '#F3E6CF', '#7B4A24', '#3E2414', '#C98F4E', '#6B3A1C')
+
+
+def praline(x, y, s=1, couleur='#5A3317'):
+    """Praline ronde vue de face, centrée en (x, y), environ 10 × 9 à s=1."""
+    filet = '#5A3317' if couleur in ('#F3E6CF', '#C98F4E') else '#F3E6CF'
+    c = (f'<ellipse cx="0" cy="0" rx="5" ry="4.4" fill="{couleur}" stroke="#2A170C" stroke-width=".6"/>'
+         f'<path d="M-3 -1 Q-1.5 -3 0 -1 T3 -1" stroke="{filet}" stroke-width=".9" fill="none" stroke-linecap="round"/>')
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def caissette(x, y, s=1, angle=0):
+    """Caissette en papier plissé d'une praline, vide, base centrée en (x, y) : environ 16 × 6 à s=1."""
+    c = ('<path d="M-6 0 L6 0 L8 -6 L-8 -6 Z" fill="#8B5A2B" stroke="#5A3A1E" stroke-width=".6" stroke-linejoin="round"/>'
+         '<ellipse cx="0" cy="-6" rx="8" ry="1.6" fill="#6B4423"/>'
+         '<path d="M-4 0 L-5.3 -6 M-1.3 0 L-1.8 -6 M1.3 0 L1.8 -6 M4 0 L5.3 -6" stroke="#B07A45" stroke-width=".6"/>')
+    return f'<g transform="translate({x},{y}) rotate({angle}) scale({s})">{c}</g>'
+
+
+def ballotin(x, y, s=1, ferme=True, reste=6):
+    """Ballotin de pralines vu de face, base centrée en (x, y), environ 64 × 36 à s=1 (46 de haut fermé, nœud compris).
+    ferme=False : sans couvercle, on voit dépasser les pralines qui restent (0 à 6) et les caissettes vides."""
+    c = ('<ellipse cx="0" cy="0" rx="30" ry="3" fill="#000" opacity=".12"/>'
+         '<path d="M-26 0 L26 0 L32 -34 L-32 -34 Z" fill="#F4E6C8" stroke="#A88440" stroke-width="1.4" stroke-linejoin="round"/>'
+         '<path d="M-27.5 -8 L27.5 -8" stroke="#C9A25E" stroke-width="2.2"/>'
+         '<circle cx="0" cy="-20" r="6.5" fill="#C9A25E" stroke="#A88440" stroke-width="1"/>'
+         '<path d="M0 -17 C-5 -20 -3 -25 0 -22 C3 -25 5 -20 0 -17 Z" fill="#C0392B"/>')
+    if ferme:
+        c += ('<rect x="-34" y="-41" width="68" height="9" rx="2" fill="#EAD6AC" stroke="#A88440" stroke-width="1.4"/>'
+              '<rect x="-3" y="-41" width="6" height="41" fill="#C0392B"/>'
+              '<path d="M-3 -41 L3 -41" stroke="#8E2A20" stroke-width=".8"/>'
+              '<path d="M0 -43 C-6 -52 -16 -49 -12 -43 C-10 -40 -5 -41 0 -43 Z M0 -43 C6 -52 16 -49 12 -43 C10 -40 5 -41 0 -43 Z" fill="#E8473F" stroke="#8E2A20" stroke-width=".8"/>'
+              '<path d="M-2 -42 L-7 -34 M2 -42 L7 -34" stroke="#C0392B" stroke-width="2.6" stroke-linecap="round"/>'
+              '<circle cx="0" cy="-43" r="2.6" fill="#C0392B" stroke="#8E2A20" stroke-width=".8"/>')
+    else:
+        dessus = ''
+        for i in range(6):
+            px = -25 + i * 10
+            if i < reste:
+                dessus += praline(px, -36, 1, COULEURS_PRALINES[i])
+            else:
+                dessus += (f'<path d="M{px - 5} -34 L{px + 5} -34 L{px + 6.5} -37.5 L{px - 6.5} -37.5 Z" '
+                           'fill="#8B5A2B" stroke="#5A3A1E" stroke-width=".5"/>')
+        # les pralines et caissettes dépassent du bord : on les dessine avant la boîte
+        c = c.replace('<path d="M-26 0', dessus + '<path d="M-26 0', 1)
+    return f'<g transform="translate({x},{y}) scale({s})">{c}</g>'
+
+
+def couvercle_ballotin(x, y, s=1, angle=0):
+    """Couvercle du ballotin posé à plat, avec son ruban et son nœud : base centrée en (x, y), environ 68 × 14 à s=1."""
+    c = ('<rect x="-34" y="-9" width="68" height="9" rx="2" fill="#EAD6AC" stroke="#A88440" stroke-width="1.4"/>'
+         '<rect x="-3" y="-9" width="6" height="9" fill="#C0392B"/>'
+         '<path d="M0 -10 C-6 -18 -15 -15 -11 -10 C-9 -8 -5 -9 0 -10 Z M0 -10 C6 -18 15 -15 11 -10 C9 -8 5 -9 0 -10 Z" fill="#E8473F" stroke="#8E2A20" stroke-width=".8"/>'
+         '<circle cx="0" cy="-10" r="2.4" fill="#C0392B" stroke="#8E2A20" stroke-width=".8"/>')
+    return f'<g transform="translate({x},{y}) rotate({angle}) scale({s})">{c}</g>'
+
+
+def chocolat_groin():
+    """Traces de chocolat autour du groin du sanglier, dans son repère (tourné vers la gauche), à ajouter après lui."""
+    return ('<g fill="#A86B3A">'
+            '<circle cx="-28.2" cy="-9.6" r="1.2"/><circle cx="-25" cy="-7" r="1"/>'
+            '<circle cx="-21.5" cy="-8.2" r=".9"/><circle cx="-23.5" cy="-10.4" r=".7"/></g>')
