@@ -2197,3 +2197,26 @@ def chocolat_groin():
     return ('<g fill="#A86B3A">'
             '<circle cx="-28.2" cy="-9.6" r="1.2"/><circle cx="-25" cy="-7" r="1"/>'
             '<circle cx="-21.5" cy="-8.2" r=".9"/><circle cx="-23.5" cy="-10.4" r=".7"/></g>')
+
+
+# ------------------------------------------------------------ Bises de Nouvel An (ajoutés le 2027-01-02)
+def trace_groin(x, y, s=1, angle=0, couleur='#9A7452'):
+    """Trace de bise du sanglier : empreinte de groin (ovale et deux narines), centrée en (x, y), environ 8 × 6 à s=1."""
+    c = (f'<ellipse cx="0" cy="0" rx="4" ry="2.9" fill="{couleur}" opacity=".82"/>'
+         '<ellipse cx="-1.5" cy=".1" rx=".8" ry="1.1" fill="#4A3324"/><ellipse cx="1.5" cy=".1" rx=".8" ry="1.1" fill="#4A3324"/>')
+    return f'<g transform="translate({x},{y}) rotate({angle}) scale({s})">{c}</g>'
+
+
+def bises_papa(pull=True):
+    """Traces de bises de groin sur les joues de papa (et sur son pull si pull=True), dans son repère,
+    à ajouter après lui et après son bonnet."""
+    pts = [(-12, 17, -12, .8), (12, 17, 14, .8), (0, 19.5, 0, .65)]          # joues et nez (tête remontée de 5)
+    if pull:
+        pts += [(-11, 44, -20, 1), (9, 49, 18, 1), (-3, 59, 6, 1), (12, 64, -10, 1), (-13, 69, 12, .9)]
+    return ''.join(trace_groin(x, y, s, a, '#C9A27E' if y > 30 else '#9A7452') for x, y, a, s in pts)
+
+
+def petit_coeur(x, y, s=1, couleur='#E8473F', angle=0):
+    """Petit cœur centré en (x, y), environ 12 × 11 à s=1."""
+    return (f'<g transform="translate({x},{y}) rotate({angle}) scale({s})">'
+            f'<path d="M0 5 C-7 0 -7 -6 -3 -6 C-1 -6 0 -4.5 0 -3.5 C0 -4.5 1 -6 3 -6 C7 -6 7 0 0 5 Z" fill="{couleur}" stroke="#8E2A20" stroke-width=".8"/></g>')
